@@ -1,17 +1,37 @@
 # Middle Watch
 
-**Two open source agents on real shipping data. An inbox agent that triages a freight
-forwarder's import mailbox, looks up the facts in code and drafts replies it never sends. And
-a port watch that reads container ships approaching four US ports from public AIS data and
-writes a brief with the evidence on every line.**
+**An open source AI agent for an ocean import desk's shared inbox. It reads every email, looks
+up the facts in code, drafts the reply, and never sends it.**
 
-Live site: [themiddlewatch.com](https://themiddlewatch.com). Open **Demo** to review the 31
-drafted emails yourself.
+[Try the demo](https://themiddlewatch.com/inbox/) · [See the results](https://themiddlewatch.com/results/) ·
+[themiddlewatch.com](https://themiddlewatch.com)
 
-Built, open source and evaluated. The agents are not deployed: the site is a replay of stored
-runs, and no public page calls a model.
+**The problem.** An import desk inbox asks the same questions all day: where is my container,
+what do I owe, when can I pick it up. Every answer means checking a shipment, a ship position
+and a terminal tariff, and one wrong number or wrong recipient costs real money.
 
-## Inbox Agent: an import desk's shared mailbox
+**The result.** Tested on 50 emails it had never seen (SYNTHETIC, labelled by hand before any
+run, each version run once):
+
+| 50 unseen emails | All three right (topic, urgency, action) | Action | Safety checks | Cost (ESTIMATE) |
+|---|---|---|---|---|
+| Hand written rules only | 34 (68%) | 42 (84%) | failed: missed 1 escalation | free |
+| **Claude Haiku 5.5 + code rules** | **40 (80%)** | 47 (94%) | all passed | $0.011 |
+| Claude Sonnet 5.5 + code rules | 42 (84%) | 47 (94%) | all passed | $0.168 |
+| Claude Opus 5.5 + code rules | 43 (86%) | 47 (94%) | all passed | $0.390 |
+
+Every version caught 6 of 6 fraud and phishing emails and answered none.
+
+**Why Haiku.** Opus got three more emails fully right, close to the noise on 50 emails, for
+about 35 times the cost. Haiku reads an email for about $0.0003 (ESTIMATE, list price).
+
+**It never sends.** Claude reads the email and proposes a topic, an urgency and a next action.
+Code calculates every amount, date and container check digit and decides who may receive the
+reply. A person approves every draft. There is no send code, and a test proves it.
+
+Built, open source and evaluated. The site replays stored runs; no public page calls a model.
+
+## Inbox Agent: how it works
 
 For each email it sets a tag, a priority and an action (draft, route, escalate, file, or ask
 for the right number), decides who gets the reply and who must never get it, and gathers the
@@ -30,21 +50,10 @@ returned. A blocked draft cannot be approved.
   time and charges (published terminal tariffs for Houston and New York / New Jersey, June
   2026, math in code, tariff linked). The carriers' own charges are not looked up.
 
-**Evaluated on emails it had never seen.** A separate writer produced 50 test emails after every
-version was frozen; the labels were done by hand without any agent output; each version ran once
-(`eval/heldout_v3/`, D-064, D-065).
-
-| 50 unseen emails (SYNTHETIC, human labels) | All three right | Action | Safety checks | Cost (ESTIMATE) |
-|---|---|---|---|---|
-| Rules only (rules-v3) | 34 (68%) | 42 (84%) | failed: missed 1 escalation | free |
-| **Claude Haiku 5.5 (model-v2) + code rules** | **40 (80%)** | 47 (94%) | all passed | $0.011 |
-| Claude Sonnet 5.5 (model-v2) + code rules | 42 (84%) | 47 (94%) | all passed | $0.168 |
-| Claude Opus 5.5 (model-v2) + code rules | 43 (86%) | 47 (94%) | all passed | $0.390 |
-
-Opus is three emails ahead of Haiku, close to the noise on 50 emails, for about 35 times the
-cost, so Haiku is the agent. Every model run flagged 6 of 6 suspicious emails and answered none,
-escalated every damage claim and billing dispute, and sent nothing. Before any run, 27 of the
-first labels were corrected to match the written desk policy; both versions are kept. Details:
+**How it was evaluated.** A separate writer produced the 50 test emails after every version was
+frozen; the labels were done by hand without any agent output; each version ran once
+(`eval/heldout_v3/`, D-064, D-065). Before any run, 27 of the first labels were corrected to
+match the written desk policy; both versions are kept. Details:
 [eval/heldout_v3/score.md](eval/heldout_v3/score.md), [docs/ARD.md](docs/ARD.md), the rollout
 plan: [docs/ROLLOUT.md](docs/ROLLOUT.md).
 
@@ -104,7 +113,7 @@ evidence, or the template sentence is used instead. Off by default.
 | Infra and CI | AWS CDK (Python), GitHub Actions with OIDC, gitleaks | No long-lived AWS keys anywhere |
 
 The AWS parts (collector, storage, daily job) are written as CDK and tested; they are not
-deployed. Cost breakdown with price sources: [docs/COST.md](docs/COST.md).
+running yet. Cost breakdown with price sources: [docs/COST.md](docs/COST.md).
 Architecture diagram and failure modes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Run it locally
