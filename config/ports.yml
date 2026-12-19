@@ -1,0 +1,83 @@
+# Watched ports, first version.
+#
+# Polygons are simple rings of [lon, lat] points (GeoJSON order).
+# Source of every polygon: drawn by hand as rectangles from the anchorage areas in
+# 33 CFR Part 110 Subpart B and NOAA charts 18751 (San Pedro Bay), 11512 (Savannah River
+# entrance), 11324 (Galveston Bay entrance) and 12327 (New York Harbor), then checked
+# against where cargo ships actually sat still (SOG < 0.5 kn) in NOAA MarineCadastre AIS
+# for 2026-06-27 to 2026-06-30 (see docs/DECISIONS.md, D-012). They are deliberately
+# coarse: good enough to count a queue, not good enough to navigate with.
+#
+# Three areas per port:
+#   watch:     the bounding box sent to aisstream.io as the subscription (lat/lon min/max)
+#   anchorage: where ships wait for a berth. Anchor-queue detector.
+#   port:      the harbor / terminal area. Entering it is an "arrival" (ground truth).
+
+ports:
+  lalb:
+    name: Los Angeles / Long Beach
+    short: LA/LB
+    unlocodes: [USLAX, USLGB]
+    destination_aliases: [LOS ANGELES, LONG BEACH, LA, LB, LALB, "LA/LB", SAN PEDRO, USLAX, USLGB]
+    nws_areas: [PZ, CA]
+    watch: {lat_min: 33.40, lat_max: 33.80, lon_min: -118.60, lon_max: -117.90}
+    anchorage:
+      # San Pedro Bay outer anchorages, south of the Middle and Long Beach breakwaters
+      - [[-118.32, 33.55], [-118.00, 33.55], [-118.00, 33.705], [-118.32, 33.705], [-118.32, 33.55]]
+      # Inside the breakwater: open water between the breakwater and Pier J / Pier 400,
+      # where ships report "at anchor" (D-025). Stops short of both terminals.
+      - [[-118.235, 33.705], [-118.13, 33.705], [-118.13, 33.732], [-118.235, 33.732], [-118.235, 33.705]]
+      - [[-118.18, 33.732], [-118.13, 33.732], [-118.13, 33.745], [-118.18, 33.745], [-118.18, 33.732]]
+    port:
+      # Inner harbors of LA and Long Beach, minus the inner anchorage above
+      - [[-118.30, 33.705], [-118.235, 33.705], [-118.235, 33.80], [-118.30, 33.80], [-118.30, 33.705]]
+      - [[-118.235, 33.732], [-118.18, 33.732], [-118.18, 33.80], [-118.235, 33.80], [-118.235, 33.732]]
+      - [[-118.18, 33.745], [-118.13, 33.745], [-118.13, 33.80], [-118.18, 33.80], [-118.18, 33.745]]
+
+  sav:
+    name: Savannah
+    short: Savannah
+    unlocodes: [USSAV]
+    destination_aliases: [SAVANNAH, SAV, USSAV, "SAVANNAH GA", GARDEN CITY]
+    nws_areas: [AM, GA]
+    watch: {lat_min: 31.70, lat_max: 32.20, lon_min: -81.20, lon_max: -80.30}
+    anchorage:
+      # Offshore waiting area east of the Savannah River entrance (Tybee Roads approach)
+      - [[-80.62, 31.85], [-80.30, 31.85], [-80.30, 32.06], [-80.62, 32.06], [-80.62, 31.85]]
+    port:
+      # Savannah River from Fort Pulaski up to Garden City terminal
+      - [[-81.20, 32.03], [-80.88, 32.03], [-80.88, 32.17], [-81.20, 32.17], [-81.20, 32.03]]
+
+  hou:
+    name: Houston
+    short: Houston
+    unlocodes: [USHOU]
+    destination_aliases: [HOUSTON, HOU, USHOU, BARBOURS CUT, BAYPORT, "HOUSTON TX"]
+    nws_areas: [GM, TX]
+    watch: {lat_min: 28.90, lat_max: 29.80, lon_min: -95.30, lon_max: -94.30}
+    anchorage:
+      # Galveston / Bolivar Roads anchorages and the offshore fairway anchorages.
+      # Extended south from 29.18 to 29.05 after ships reporting "at anchor" were seen
+      # down to 29.09 (D-025).
+      - [[-94.90, 29.05], [-94.45, 29.05], [-94.45, 29.36], [-94.90, 29.36], [-94.90, 29.05]]
+    port:
+      # Barbours Cut, Bayport and the Houston Ship Channel terminals
+      - [[-95.32, 29.58], [-94.95, 29.58], [-94.95, 29.80], [-95.32, 29.80], [-95.32, 29.58]]
+
+  nynj:
+    name: New York / New Jersey
+    short: NY/NJ
+    unlocodes: [USNYC, USEWR]
+    destination_aliases: [NEW YORK, NEWARK, ELIZABETH, NYC, NY, NJ, "NY/NJ", NYNJ, USNYC, USEWR, BAYONNE, PORT NEWARK]
+    nws_areas: [AN, NY, NJ]
+    watch: {lat_min: 40.30, lat_max: 40.75, lon_min: -74.25, lon_max: -73.70}
+    anchorage:
+      # Upper Bay anchorages: Stapleton, Bay Ridge flats, Gravesend. The old single
+      # rectangle reached the Brooklyn piers at -74.016, so a moored ship was counted as
+      # waiting 85 h at anchor (D-025). Now west of -74.03, plus Gravesend Bay.
+      - [[-74.075, 40.56], [-74.03, 40.56], [-74.03, 40.635], [-74.075, 40.635], [-74.075, 40.56]]
+      - [[-74.06, 40.635], [-74.03, 40.635], [-74.03, 40.665], [-74.06, 40.665], [-74.06, 40.635]]
+      - [[-74.03, 40.56], [-73.99, 40.56], [-73.99, 40.61], [-74.03, 40.61], [-74.03, 40.56]]
+    port:
+      # Port Newark, Elizabeth, Bayonne, Howland Hook (Newark Bay and Kill Van Kull)
+      - [[-74.21, 40.635], [-74.06, 40.635], [-74.06, 40.72], [-74.21, 40.72], [-74.21, 40.635]]

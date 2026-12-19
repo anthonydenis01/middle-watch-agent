@@ -1,0 +1,10 @@
+# The model writes the brief. The rules decide what goes in it.
+enabled: false            # MW_MODEL_ENABLED=true overrides. Off = template brief.
+provider: bedrock
+region: us-east-1
+# Cheapest Claude on Bedrock first. See docs/LEARN.md "The brief writer" and DECISIONS D-009.
+model_id: anthropic.claude-haiku-5-5
+fallback_model_id: anthropic.claude-haiku-4-5
+max_tokens: 2000
+# Every sentence must only use numbers present in the evidence, or the template wins.
+strict_numbers: true

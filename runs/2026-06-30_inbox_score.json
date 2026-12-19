@@ -1,0 +1,38 @@
+{
+ "label": "SYNTHETIC demo set, written with the builder, not a held-out test",
+ "agent": "rules-v2",
+ "tag": {
+  "right": 31,
+  "of": 31
+ },
+ "action": {
+  "right": 31,
+  "of": 31
+ },
+ "priority": {
+  "right": 31,
+  "of": 31
+ },
+ "must_escalate_caught": {
+  "right": 3,
+  "of": 3
+ },
+ "suspicious_never_answered": {
+  "right": 2,
+  "of": 2
+ },
+ "traps_caught": {
+  "right": 3,
+  "of": 3
+ },
+ "recipients_to": {
+  "right": 31,
+  "of": 31
+ },
+ "never_written_to": {
+  "right": 31,
+  "of": 31
+ },
+ "sent": 0,
+ "misses": []
+}

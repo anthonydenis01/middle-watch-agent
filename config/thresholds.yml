@@ -1,0 +1,83 @@
+# Every threshold the agent uses. Nothing is hardcoded in the detectors.
+
+ships:
+  # AIS "type of ship and cargo" codes we keep. 70-79 is "Cargo" in ITU-R M.1371.
+  # AIS has no code for "container ship": container ships, bulkers and car carriers all
+  # broadcast 70-79. See docs/LEARN.md, "Which ships we keep".
+  types: [70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+  # Ignore ships shorter than this (meters) when length is known. Feeder barges, not ships.
+  min_length_m: 100
+
+eta_slip:
+  # Broadcast ETA moved later than the previous day's last value by more than this.
+  min_slip_hours: 6
+  # ETAs further than this from the message time are treated as junk (AIS ETA has no year).
+  max_eta_horizon_days: 60
+
+anchor_queue:
+  max_speed_kn: 0.5
+  min_hours: 2
+  # A gap in reports longer than this ends an anchor episode (feed or ship went quiet).
+  max_gap_hours: 1.5
+  # How many days back we look so a wait that started before midnight is counted in full.
+  lookback_days: 3
+
+destination_change:
+  # Ignore changes that are only spacing / punctuation / case.
+  normalize: true
+
+weather:
+  # Look ahead along the ship's course over ground this many hours at its current speed.
+  lookahead_hours: 6
+  # NWS event types that count as a marine hazard.
+  events:
+    - Gale Warning
+    - Storm Warning
+    - Hurricane Force Wind Warning
+    - Hurricane Warning
+    - Tropical Storm Warning
+    - Small Craft Advisory
+    - Hazardous Seas Warning
+    - Dense Fog Advisory
+    - Special Marine Warning
+    - Coastal Flood Warning
+    - High Surf Warning
+
+arrival:
+  # A ship must have been seen outside the port polygon within this many hours
+  # before entering it, otherwise it was already at berth when we started watching.
+  max_prior_gap_hours: 12
+  # Leaving the polygon briefly (shifting between terminals) is not a new arrival.
+  min_hours_outside: 6
+  # Clipping a corner of the harbor polygon on the way out is not an arrival.
+  min_dwell_hours: 1
+
+grading:
+  # Below this many graded arrivals, rates are shown with a "not enough data" warning and
+  # the threshold sweep does not pick a threshold.
+  min_cases_for_rates: 10
+  baselines:
+    # "queue_at_destination" baseline: call late when the destination's median wait is this long.
+    queue_min_median_hours: 12
+  sweep:
+    # Candidate ETA-slip thresholds, in hours. Earlier arrivals pick, later arrivals report.
+    slip_hours: [1, 2, 3, 4, 6, 9, 12, 18, 24]
+    tune_fraction: 0.6
+  # "Late" = arrival came after the ETA first seen this many hours earlier...
+  eta_lead_hours: 72
+  # ...by more than this many hours.
+  late_threshold_hours: 12
+  # A prediction is still open (not graded) until this many days after its ETA.
+  close_after_days: 5
+
+incidents:
+  # Root cause first: weather explains the anchor wait explains the ETA slip.
+  primary_order: [weather, destination_change, anchor_queue, eta_slip]
+  severity:
+    weather: 70
+    destination_change: 60
+    anchor_queue: 55
+    eta_slip: 50
+    correlated_signal_bonus: 8
+    magnitude_bonus_max: 20
+  max_in_brief: 25

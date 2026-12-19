@@ -1,0 +1,9 @@
+{
+  "app": "python3 app.py",
+  "context": {
+    "alarm_email": "anthonydenis.agency@gmail.com",
+    "collector_spot": "true",
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/core:checkSecretUsage": true
+  }
+}

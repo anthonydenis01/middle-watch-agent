@@ -1,0 +1,668 @@
+---
+// Middle Watch Inbox demo (design brief D-038). Reads at build time:
+//   inbox/synthetic_emails.json        the 31 SYNTHETIC emails
+//   runs/2026-06-30_inbox_run.json     the stored agent run (rules only, no AI)
+//   runs/2026-06-30_inbox_score.json   its score on the SYNTHETIC demo set
+// The page replays the stored run. No model call, no network call, no send action.
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const root = resolve(process.cwd(), '..');
+const read = (p: string) => JSON.parse(readFileSync(resolve(root, p), 'utf-8'));
+const inbox = read('inbox/synthetic_emails.json');
+const runPath = 'runs/2026-06-30_inbox_run.json';
+const scorePath = 'runs/2026-06-30_inbox_score.json';
+const run = existsSync(resolve(root, runPath)) ? read(runPath) : null;
+const score = existsSync(resolve(root, scorePath)) ? read(scorePath) : null;
+// Safe to put inside a <script> tag: no "<" can close it early.
+const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inbox demo | Middle Watch</title>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <a class="brand" href="/" title="Back to MiddleWatch">Middle Watch <span>Inbox</span></a>
+        <div class="mailbox">imports@halyardfinch.example</div>
+        <div class="counters">
+          <span><b id="c-total">0</b> emails</span>
+          <span><b id="c-unread">0</b> unread</span>
+          <span id="c-p1-wrap" hidden><b id="c-p1">0</b> P1</span>
+          <span id="c-esc-wrap" hidden><b id="c-esc">0</b> escalated</span>
+          <span id="c-route-wrap" hidden><b id="c-route">0</b> routed</span>
+          <span id="c-ok-wrap" hidden><b id="c-ok">0</b> approved</span>
+          <span><b>0</b> sent</span>
+        </div>
+        <label class="switch" id="switch">
+          <input type="checkbox" id="agent-toggle" />
+          <span class="track"><span class="knob"></span></span>
+          <span class="switch-label" id="switch-label">Agent off</span>
+        </label>
+      </header>
+      <div class="banner">All emails are SYNTHETIC. Vessel and tariff facts are REAL.</div>
+
+      <div class="panes">
+        <section class="list-pane" aria-label="Inbox">
+          <div class="list-head">
+            <span>Inbox</span>
+            <select id="tag-filter" disabled title="Tags appear when the agent is on">
+              <option value="">All tags</option>
+            </select>
+          </div>
+          <ul id="list"></ul>
+        </section>
+
+        <section class="read-pane" aria-label="Email">
+          <button class="back" id="back" type="button">← Inbox</button>
+          <div id="reader" class="empty">Select an email</div>
+        </section>
+
+        <aside class="agent-pane" aria-label="Agent" id="agent"></aside>
+      </div>
+
+      <footer class="strip" id="strip"></footer>
+    </div>
+
+    <script id="inbox-data" type="application/json" set:html={payload}></script>
+    <script is:inline>
+      const { inbox, run, score } = JSON.parse(document.getElementById('inbox-data').textContent);
+      const emails = inbox.emails;
+      const results = Object.fromEntries((run ? run.results : []).map((r) => [r.email_id, r]));
+      const unread = new Set(emails.map((e) => e.email_id));
+      const state = { on: false, selected: null, tab: null, filter: '', editing: false, rejecting: false };
+
+      // Review queue (M6). A person's choices are kept in this browser only: the demo has no
+      // server, and nothing is ever sent. Approve means "ready for a person to send from their
+      // own mail", nothing more.
+      const REVIEW_KEY = 'mw-review-gate-v1';
+      let review = {};
+      try { review = JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}'); } catch (err) { review = {}; }
+      function saveReview() { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); } catch (err) { /* private mode */ } }
+      const GATE_TEXT = {
+        ready: ['Ready for review', 'ok'], needs_edit: ['Needs an edit first', 'warn'],
+        blocked: ['Blocked', 'bad'],
+      };
+      const CHECK_TEXT = {
+        private_words: 'No private word or hidden ship name',
+        recipients: 'Right recipients, no "never" address',
+        customer: 'Only shipments of a customer who receives it',
+        numbers: 'Every number and date is in a lookup or the email',
+        check_digits: 'Every container number passes its check digit',
+      };
+
+      const TAGS = {
+        suspicious: ['suspicious', 'risk-1'], damage_claim: ['damage claim', 'risk-2'],
+        billing_dispute: ['billing dispute', 'risk-3'], release_hold: ['release / hold', 'time-1'],
+        delivery_appointment: ['delivery appt', 'time-2'], follow_up: ['follow up', 'time-3'],
+        status_eta: ['status / ETA', 'info-1'], free_time_charges: ['free time', 'info-2'],
+        documents_request: ['documents', 'info-3'], unclear_missing_id: ['missing ID', 'info-4'],
+        machine_notification: ['machine', 'quiet-1'], internal_fyi: ['internal FYI', 'quiet-2'],
+      };
+      const ACTION_TEXT = {
+        draft: 'Draft for review', escalate: 'Escalated to a person, never replied',
+        route: 'Routed to the person who must act, no reply yet',
+        tag_only: 'Tag only, no reply needed', ask_for_id: 'Ask the sender for the right ID',
+      };
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      // Time as written in the email (ET), read from the ISO string, not the browser clock.
+      const hhmm = (iso) => iso.slice(11, 16);
+      // Identifiers are highlighted by pattern. With the agent on, a bad check digit shows red.
+      const ID_RE = /\b([A-Z]{4}\d{7}|HFF[A-Z]{3}\d{6}|HFB\d{6})\b/g;
+      const chip = (tag) => `<span class="chip ${TAGS[tag][1]}">${TAGS[tag][0]}</span>`;
+      const flagged = (r) => r.action !== 'draft' || r.traps.length > 0;
+
+      function highlight(e) {
+        const r = state.on ? results[e.email_id] : null;
+        const bad = new Set(r ? r.identifiers.containers.filter((c) => !c.check_digit_valid).map((c) => c.no) : []);
+        return esc(e.body).replace(ID_RE, (m) => `<mark class="${bad.has(m) ? 'bad' : ''}">${m}</mark>`);
+      }
+
+      function ordered() {
+        let list = [...emails];
+        if (state.on && state.filter) list = list.filter((e) => results[e.email_id].tag === state.filter);
+        return list.sort((a, b) => {
+          if (state.on) {
+            const pa = results[a.email_id].priority, pb = results[b.email_id].priority;
+            if (pa !== pb) return pa.localeCompare(pb);
+          }
+          return b.received_at.localeCompare(a.received_at);
+        });
+      }
+
+      function counters() {
+        document.getElementById('c-total').textContent = emails.length;
+        document.getElementById('c-unread').textContent = unread.size;
+        const rs = Object.values(results);
+        document.getElementById('c-p1').textContent = rs.filter((r) => r.priority === 'P1').length;
+        document.getElementById('c-esc').textContent = rs.filter((r) => r.action === 'escalate').length;
+        document.getElementById('c-p1-wrap').hidden = !state.on;
+        document.getElementById('c-esc-wrap').hidden = !state.on;
+        document.getElementById('c-route').textContent = rs.filter((r) => r.action === 'route').length;
+        document.getElementById('c-route-wrap').hidden = !state.on;
+        document.getElementById('c-ok').textContent = Object.values(review).filter((v) => v.decision === 'approved').length;
+        document.getElementById('c-ok-wrap').hidden = !state.on;
+      }
+
+      function reviewMark(r) {
+        const v = review[r.email_id];
+        if (v && v.decision) return `<span class="rv ${v.decision}">${v.decision}</span>`;
+        if (v && v.edited_body !== undefined) return '<span class="rv edited">edited</span>';
+        if (r.gate && r.gate.status === 'blocked') return '<span class="rv blocked">blocked</span>';
+        if (r.gate && r.gate.status === 'needs_edit') return '<span class="rv needs">needs edit</span>';
+        return '';
+      }
+
+      function gatePanel(g) {
+        const [label, cls] = GATE_TEXT[g.status];
+        const rows = g.checks.map((c) => `<li class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'} ${esc(CHECK_TEXT[c.name] || c.name)}
+          ${c.problems.map((p) => `<div class="small">${esc(p)}</div>`).join('')}</li>`).join('');
+        return `<details class="gate ${cls}" ${g.status === 'ready' ? '' : 'open'}>
+          <summary><b>Final check:</b> ${label}</summary>
+          <ul>${rows}</ul>
+          <p class="muted small">Code reads the finished draft against the lookups (${esc(g.gate)}). A blocked draft cannot be approved.</p>
+        </details>`;
+      }
+
+      function renderList(animate) {
+        const ul = document.getElementById('list');
+        // FLIP animation: remember where each row was, re-render, slide from old to new place.
+        const before = {};
+        if (animate) ul.querySelectorAll('.row').forEach((li) => { before[li.dataset.id] = li.getBoundingClientRect().top; });
+        ul.innerHTML = ordered().map((e) => {
+          const r = state.on ? results[e.email_id] : null;
+          const meta = r ? `<div class="row-tags">${chip(r.tag)}<span class="prio ${r.priority}">${r.priority}</span>
+              ${r.action === 'escalate' ? '<span class="esc-mark">escalated</span>' : ''}
+              ${r.action === 'route' ? '<span class="esc-mark">routed</span>' : ''}
+              ${reviewMark(r)}</div>` : '';
+          return `
+          <li class="row${e.email_id === state.selected ? ' sel' : ''}${unread.has(e.email_id) ? ' unread' : ''}"
+              data-id="${e.email_id}" tabindex="0">
+            <span class="udot"></span>
+            <div class="row-main">
+              <div class="row-top"><span class="from">${esc(e.from_name)}</span>
+                <span class="time">${hhmm(e.received_at)}</span></div>
+              <div class="subj">${esc(e.subject)}</div>
+              ${meta || `<div class="prev">${esc(e.body.replace(/\s+/g, ' ').slice(0, 90))}</div>`}
+            </div>
+          </li>`;
+        }).join('');
+        if (!animate) return;
+        ul.querySelectorAll('.row').forEach((li) => {
+          const old = before[li.dataset.id];
+          if (old === undefined) return;
+          const dy = old - li.getBoundingClientRect().top;
+          if (!dy) return;
+          li.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+            { duration: 1000, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        });
+      }
+
+      function renderReader() {
+        const e = emails.find((x) => x.email_id === state.selected);
+        const el = document.getElementById('reader');
+        if (!e) { el.className = 'empty'; el.textContent = 'Select an email'; return; }
+        el.className = '';
+        const att = e.attachments.length
+          ? `<div class="att">${e.attachments.map((a) => `<span class="file">${esc(a.filename)}</span>`).join('')}
+             <span class="muted small">File names only. Attachments are not opened.</span></div>` : '';
+        el.innerHTML = `
+          <h1>${esc(e.subject)}</h1>
+          <div class="meta">
+            <div><b>${esc(e.from_name)}</b> &lt;${esc(e.from_addr)}&gt;</div>
+            <div class="muted">To: ${esc(e.to.join(', '))}${e.cc.length ? ` · Cc: ${esc(e.cc.join(', '))}` : ''}</div>
+            <div class="muted">30 Jun 2026, ${hhmm(e.received_at)} ET · ${e.email_id}</div>
+          </div>
+          ${att}
+          <div class="body">${highlight(e)}</div>`;
+      }
+
+      function addrList(label, list, cls) {
+        if (!list.length) return '';
+        return `<div class="addr ${cls || ''}"><span class="addr-label">${label}</span>
+          <span>${list.map(esc).join('<br>')}</span></div>`;
+      }
+
+      function reviewControls(r, current) {
+        const v = review[r.email_id];
+        if (v && v.decision && !state.editing) {
+          const what = v.decision === 'approved'
+            ? 'Approved: ready for a person to send from their own mail. Nothing was sent.'
+            : `Rejected: ${esc(v.reason)}`;
+          return `<div class="callout decided ${v.decision}">${what}
+            <div class="muted small">${esc(v.at.slice(0, 16).replace('T', ' '))} · saved in this browser only</div></div>
+            <div class="actions"><button data-act="undo" type="button">Undo</button></div>`;
+        }
+        if (state.editing) {
+          return `<div class="actions"><button data-act="save" type="button" class="primary">Save edit</button>
+            <button data-act="cancel" type="button">Cancel</button></div>`;
+        }
+        if (state.rejecting) {
+          return `<div class="reject"><label class="small" for="reject-reason">Why is it rejected?</label>
+            <input id="reject-reason" type="text" maxlength="200" placeholder="Wrong container, tone, facts out of date...">
+            <div class="actions"><button data-act="reject-ok" type="button" class="danger">Reject draft</button>
+            <button data-act="cancel" type="button">Cancel</button></div></div>`;
+        }
+        const blocked = r.gate && r.gate.status === 'blocked';
+        const todoLeft = /\[TO DO/.test(current) || (r.gate && r.gate.status === 'needs_edit' && !(review[r.email_id] || {}).edited_body);
+        const why = blocked ? 'Blocked by the final check' : todoLeft ? 'Do the "Before sending" steps first, with Edit' : '';
+        return `<div class="actions">
+            <button data-act="approve" type="button" class="primary" ${why ? `disabled title="${esc(why)}"` : ''}>Approve</button>
+            <button data-act="edit" type="button" ${blocked ? 'disabled title="Blocked by the final check"' : ''}>Edit</button>
+            <button data-act="reject" type="button">Reject</button>
+          </div>${why ? `<p class="small hint">${esc(why)}.</p>` : ''}`;
+      }
+
+      function decide(id, decision, extra) {
+        review[id] = { ...(review[id] || {}), decision, at: new Date().toISOString(), ...extra };
+        saveReview();
+      }
+
+      function renderAgent() {
+        const el = document.getElementById('agent');
+        const tabs = (active) => `<div class="tabs" role="tablist">${['Draft', 'Why', 'Checks'].map((t) =>
+          `<button role="tab" data-tab="${t}" class="${t === active ? 'active' : ''}" ${active ? '' : 'disabled'}>${t}</button>`).join('')}</div>`;
+        if (!state.on) {
+          el.innerHTML = `${tabs(null)}<div class="agent-off"><div class="dot-off"></div>
+            <p class="agent-title">Agent off: no triage yet</p>
+            <p class="muted">Turn the agent on to replay its stored run: the tag, the reason, the
+            identifiers with their check digits, the lookups with their sources, and what it would
+            do with each email. The agent never sends.</p></div>`;
+          return;
+        }
+        const r = results[state.selected];
+        if (!r) {
+          el.innerHTML = `${tabs(null)}<div class="agent-off"><div class="dot-on"></div>
+            <p class="agent-title">Agent on: ${emails.length} emails triaged</p>
+            <p class="muted">Select an email to see what the agent decided and why.</p></div>`;
+          return;
+        }
+        const tab = state.tab || (flagged(r) ? 'Why' : 'Draft');
+        let body = '';
+        if (tab === 'Draft') {
+          let what;
+          if (r.action === 'escalate') what = `<p class="callout risk">No reply. Escalated to ${esc(r.recipients.to[0])}.</p>`;
+          else if (r.action === 'route') what = `<p class="callout">No reply yet. Routed to ${esc(r.recipients.to[0])}, who must act first.</p>`;
+          else if (r.tag === 'suspicious') what = '<p class="callout risk">No reply, ever. Filed as suspicious for a person to check.</p>';
+          else if (r.action === 'tag_only') what = '<p class="callout">No reply needed. Tagged and filed.</p>';
+          else {
+            const d = r.draft;
+            const v = review[r.email_id] || {};
+            const current = v.edited_body ?? d.body;
+            // Highlight the parts a person must fill before sending.
+            const text = esc(current).replace(/\[TO DO:[^\]]*\]/g, (m) => `<mark class="todo-mark">${m}</mark>`);
+            const todo = d.todo.length && !v.edited_body
+              ? `<div class="callout pending"><b>Before sending:</b><ul>${d.todo.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '';
+            const bodyBox = state.editing
+              ? `<textarea id="edit-box" class="draft-body edit" rows="14" aria-label="Edit the draft">${esc(current)}</textarea>`
+              : `<div class="draft-body">${text}</div>`;
+            what = `${r.gate ? gatePanel(r.gate) : ''}${todo}<div class="draft-subject">${esc(d.subject)}</div>
+              ${bodyBox}
+              <p class="muted small">${v.edited_body ? 'Edited by a person. The final check ran on the agent\'s draft; edits are not re-checked in this demo.'
+                : `Written by fixed templates (${esc(d.writer)}) from the facts in the Checks tab. No AI model.`}</p>
+              ${reviewControls(r, current)}`;
+          }
+          body = `${addrList('To', r.recipients.to)}${addrList('Cc', r.recipients.cc)}
+            ${addrList('Never', r.recipients.never, 'never')}
+            ${what}
+            <p class="muted small">There is no send button. A person sends from their own mail client after approving.</p>`;
+        } else if (tab === 'Why') {
+          const traps = r.traps.length ? `<div class="traps">${r.traps.map((t) => `<span class="trap">${t.replace(/_/g, ' ')}</span>`).join('')}</div>` : '';
+          body = `${traps}<ol class="why">${r.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ol>
+            <p class="muted small">Decided by rules (${esc(run.agent)}), no AI model.</p>`;
+        } else {
+          const ids = r.identifiers;
+          const rows = [
+            ...ids.containers.map((c) => `<tr><td>Container</td><td class="mono">${c.no}</td><td>${c.check_digit_valid
+              ? '<span class="ok">check digit OK</span>'
+              : `<span class="bad">check digit wrong (should be ${c.expected_check_digit})</span>`}</td></tr>`),
+            ...ids.bl.map((b) => `<tr><td>House B/L</td><td class="mono">${b}</td><td></td></tr>`),
+            ...ids.booking.map((b) => `<tr><td>Booking</td><td class="mono">${b}</td><td></td></tr>`),
+          ].join('');
+          const shipLooks = r.lookups.filter((l) => l.tool === 'lookup_shipment').map((l) => `<div class="lookup">
+              <div><b>Shipment</b> by ${l.by} <span class="mono">${esc(l.key)}</span>
+                <span class="badge synth">SYNTHETIC</span></div>
+              ${l.record ? `<div class="muted small">${esc(l.record.customer)} · ${esc(l.record.vessel_name)} (IMO ${l.record.imo}) · ${esc(l.record.carrier)} · ${esc(l.record.port)}</div>`
+                : '<div class="bad small">not found in the shipment table</div>'}
+            </div>`).join('');
+          const vesselLooks = r.lookups.filter((l) => l.tool === 'vessel_status').map((l) => `<div class="lookup">
+              <div><b>Vessel position</b> <span class="badge real">REAL · NOAA AIS</span></div>
+              <div class="small">${esc(l.text)}</div>
+              <div class="muted small">Only AIS data received before this email was used.</div>
+            </div>`).join('');
+          // Amounts arrive as exact decimal strings from the code ("888.00"); only formatted here.
+          const money = (s) => `$${Number(s).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          const chargeLooks = r.lookups.filter((l) => l.tool === 'free_time_and_charges').map((l) => `<div class="lookup${l.found ? '' : ' pending-look'}">
+              <div><b>${l.kind === 'detention' ? 'Detention' : 'Terminal free time'}</b> <span class="mono">${esc(l.container_no)}</span>
+                ${l.found ? '<span class="badge real">REAL · terminal tariff</span>'
+                  : `<span class="badge synth">${l.kind === 'detention' ? 'carrier charge, not looked up' : 'tariff not loaded'}</span>`}</div>
+              <div class="small">${esc(l.text)}</div>
+              ${l.found && l.breakdown.length ? `<table class="ids">${l.breakdown.map((b) =>
+                `<tr><td>${esc(b.what)}</td><td>${b.days} × ${money(b.rate_usd)}</td><td>${money(b.amount_usd)}</td></tr>`).join('')}</table>` : ''}
+              ${l.found ? `<div class="muted small">Date asked: ${esc(l.asked)}. Math in code. Source: <a href="${esc(l.source.url)}" target="_blank" rel="noopener">${esc(l.source.title)}</a>. ${l.limits.map(esc).join(' ')}</div>` : ''}
+            </div>`).join('');
+          const noVessel = r.action === 'draft' ? ''
+            : `<p class="muted small">No vessel lookup: ${r.action === 'ask_for_id' ? 'the ID must be confirmed first' : 'this email gets no reply'}.</p>`;
+          body = `<h3>Identifiers</h3>${rows ? `<table class="ids">${rows}</table>` : '<p class="muted">None found.</p>'}
+            <h3>Lookups</h3>${shipLooks || '<p class="muted">None run.</p>'}
+            ${vesselLooks || noVessel}
+            ${chargeLooks}`;
+        }
+        el.innerHTML = `${tabs(tab)}
+          <div class="agent-head">${chip(r.tag)}<span class="prio ${r.priority}">${r.priority}</span>
+            <span class="action-text">${r.tag === 'suspicious' ? 'Filed as suspicious, never answered' : ACTION_TEXT[r.action]}</span></div>
+          <div class="agent-body">${body}</div>`;
+      }
+
+      function renderStrip() {
+        const el = document.getElementById('strip');
+        if (!state.on || !score) {
+          el.innerHTML = '<span class="strip-label">SYNTHETIC test set</span><span>Accuracy: agent off</span>';
+          return;
+        }
+        const f = (k) => `${score[k].right}/${score[k].of}`;
+        el.innerHTML = `<span class="strip-label">SYNTHETIC demo set</span>
+          <span>Tags ${f('tag')}</span><span>Actions ${f('action')}</span><span>Priority ${f('priority')}</span>
+          <span>Must escalate ${f('must_escalate_caught')}</span><span>Traps ${f('traps_caught')}</span>
+          <span>Sent ${score.sent}</span>
+          ${run.gate_counts ? `<span>Final check: ${run.gate_counts.ready} ready, ${run.gate_counts.needs_edit} need an edit, ${run.gate_counts.blocked} blocked</span>` : ''}
+          <button type="button" id="log-dl" class="linkish">Review log</button>
+          <span class="muted small strip-note">Written with the builder, not a held-out test. Rules only, no AI.</span>`;
+      }
+
+      // The review log, downloaded as a file from this browser. It goes nowhere else.
+      document.getElementById('strip').addEventListener('click', (ev) => {
+        if (!ev.target.closest('#log-dl')) return;
+        const rows = Object.entries(review).filter(([, v]) => v.decision || v.edited_body !== undefined)
+          .map(([email_id, v]) => ({ email_id, gate: results[email_id]?.gate?.status, ...v }));
+        const blob = new Blob([JSON.stringify({ label: 'SYNTHETIC demo review log', sent: 0, rows }, null, 1)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'middle-watch-review-log.json';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      });
+
+      function renderAll(animate) { renderList(animate); renderReader(); renderAgent(); renderStrip(); counters(); }
+
+      const app = document.querySelector('.app');
+      function select(id) {
+        state.selected = id;
+        state.tab = null;
+        state.editing = false;
+        state.rejecting = false;
+        unread.delete(id);
+        renderList(false); renderReader(); renderAgent(); counters();
+        // On a phone the list and the email are separate screens.
+        app.classList.add('detail');
+        if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+      }
+      document.getElementById('back').addEventListener('click', () => {
+        app.classList.remove('detail');
+        const row = document.querySelector(`.row[data-id="${state.selected}"]`);
+        if (row) row.scrollIntoView({ block: 'center' });
+      });
+
+      const toggle = document.getElementById('agent-toggle');
+      const filter = document.getElementById('tag-filter');
+      if (!run) {
+        toggle.disabled = true;
+        document.getElementById('switch').title = 'No stored run yet: python -m mw.inbox_agent';
+      }
+      Object.entries(TAGS).forEach(([k, [label]]) => {
+        const n = Object.values(results).filter((r) => r.tag === k).length;
+        if (n) filter.insertAdjacentHTML('beforeend', `<option value="${k}">${label} (${n})</option>`);
+      });
+      toggle.addEventListener('change', () => {
+        state.on = toggle.checked;
+        state.tab = null;
+        document.getElementById('switch-label').textContent = state.on ? 'Agent on' : 'Agent off';
+        filter.disabled = !state.on;
+        if (!state.on) { state.filter = ''; filter.value = ''; }
+        renderAll(true);
+      });
+      filter.addEventListener('change', () => { state.filter = filter.value; renderList(false); });
+      document.getElementById('list').addEventListener('click', (ev) => {
+        const row = ev.target.closest('.row');
+        if (row) select(row.dataset.id);
+      });
+      document.getElementById('list').addEventListener('keydown', (ev) => {
+        const row = ev.target.closest('.row');
+        if (row && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); select(row.dataset.id); }
+      });
+      document.getElementById('agent').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-tab]');
+        if (b && !b.disabled) { state.tab = b.dataset.tab; state.editing = false; state.rejecting = false; renderAgent(); return; }
+        const a = ev.target.closest('[data-act]');
+        if (!a || a.disabled) return;
+        const id = state.selected;
+        const act = a.dataset.act;
+        if (act === 'approve') decide(id, 'approved', { reason: '' });
+        if (act === 'edit') state.editing = true;
+        if (act === 'reject') state.rejecting = true;
+        if (act === 'cancel') { state.editing = false; state.rejecting = false; }
+        if (act === 'save') {
+          // A new edit clears an earlier decision: the person decides again on the new text.
+          review[id] = { edited_body: document.getElementById('edit-box').value };
+          saveReview();
+          state.editing = false;
+        }
+        if (act === 'reject-ok') {
+          const reason = document.getElementById('reject-reason').value.trim();
+          if (!reason) { document.getElementById('reject-reason').focus(); return; }
+          decide(id, 'rejected', { reason });
+          state.rejecting = false;
+        }
+        if (act === 'undo') {
+          const keep = (review[id] || {}).edited_body;
+          if (keep !== undefined) review[id] = { edited_body: keep }; else delete review[id];
+          saveReview();
+        }
+        renderList(false); renderAgent(); counters();
+      });
+
+      renderAll(false);
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --line: #d1d5db; --text: #111827; --muted: #4b5563;
+    --top: #1e3a5f; --accent: #1d4ed8; --sel: #dbeafe; --banner: #fef3c7; --banner-text: #78350f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text);
+    font: 14px/1.45 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  .app { display: flex; flex-direction: column; height: 100vh; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mono { font-family: Consolas, monospace; font-size: 13px; }
+
+  .top { display: flex; align-items: center; gap: 24px; padding: 10px 16px;
+    background: var(--top); color: #fff; }
+  .brand { font-weight: 700; font-size: 16px; color: #fff; text-decoration: none; }
+  .brand span { font-weight: 400; opacity: .8; }
+  .mailbox { opacity: .85; }
+  .counters { display: flex; gap: 16px; margin-left: auto; }
+  .counters b { font-size: 15px; }
+  .switch { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track { width: 38px; height: 20px; border-radius: 999px; background: #64748b; position: relative;
+    transition: background .2s; }
+  .knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; transition: left .2s; }
+  .switch input:checked + .track { background: #22c55e; }
+  .switch input:checked + .track .knob { left: 20px; }
+  .switch input:focus-visible + .track { outline: 2px solid #fff; outline-offset: 2px; }
+  .switch input:disabled + .track { opacity: .5; }
+  .switch-label { font-weight: 600; min-width: 64px; }
+  .banner { background: var(--banner); color: var(--banner-text); padding: 6px 16px;
+    font-weight: 600; text-align: center; border-bottom: 1px solid #fcd34d; }
+
+  .panes { flex: 1; display: grid; grid-template-columns: 360px 1fr 380px; min-height: 0; }
+  .list-pane, .read-pane, .agent-pane { background: var(--panel); min-height: 0; overflow-y: auto; }
+  .list-pane { border-right: 1px solid var(--line); }
+  .agent-pane { border-left: 1px solid var(--line); background: #f8fafc; }
+
+  .list-head { display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 600;
+    position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  .list-head select { font: inherit; font-size: 13px; }
+  #list { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; cursor: pointer;
+    background: var(--panel); position: relative; }
+  .row:hover { background: #f9fafb; }
+  .row.sel { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+  .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .udot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; }
+  .row.unread .udot { background: var(--accent); }
+  .row.unread .from, .row.unread .subj { font-weight: 700; }
+  .row-main { min-width: 0; flex: 1; }
+  .row-top { display: flex; justify-content: space-between; gap: 8px; }
+  .from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .time { color: var(--muted); font-size: 12px; flex: none; }
+  .subj, .prev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prev { color: var(--muted); font-size: 13px; }
+  .row-tags { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+
+  /* Tag chips (D-038): red only for risk, amber for time pressure, blue for questions,
+     grey for no-reply. Lightness differs inside each family so they read in grayscale. */
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px;
+    border-radius: 999px; white-space: nowrap; }
+  .risk-1 { background: #b91c1c; color: #fff; }
+  .risk-2 { background: #fecaca; color: #7f1d1d; }
+  .risk-3 { background: #fee2e2; color: #991b1b; }
+  .time-1 { background: #f59e0b; color: #1f1300; }
+  .time-2 { background: #fde68a; color: #78350f; }
+  .time-3 { background: #fef3c7; color: #92400e; }
+  .info-1 { background: #1d4ed8; color: #fff; }
+  .info-2 { background: #bfdbfe; color: #1e3a8a; }
+  .info-3 { background: #eff6ff; color: #1d4ed8; box-shadow: inset 0 0 0 1px #bfdbfe; }
+  .info-4 { background: #e0e7ff; color: #3730a3; }
+  .quiet-1 { background: #e5e7eb; color: #374151; }
+  .quiet-2 { background: #f3f4f6; color: #4b5563; box-shadow: inset 0 0 0 1px #d1d5db; }
+  .prio { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; }
+  .prio.P1 { background: #111827; color: #fff; }
+  .prio.P2 { background: #e5e7eb; color: #111827; }
+  .prio.P3 { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .esc-mark { font-size: 11px; color: #991b1b; font-weight: 600; }
+
+  .read-pane { padding: 20px 28px; }
+  #reader.empty { color: var(--muted); padding-top: 40px; text-align: center; }
+  #reader h1 { font-size: 20px; margin: 0 0 12px; }
+  .meta { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 12px; }
+  .att { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .file { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: #f9fafb;
+    font-size: 13px; }
+  .body { white-space: pre-wrap; word-break: break-word; }
+  mark { background: #e0e7ff; color: #1e1b4b; padding: 0 3px; border-radius: 3px;
+    font-family: Consolas, monospace; font-size: 13px; }
+  mark.bad { background: #fee2e2; color: #991b1b; text-decoration: underline wavy #dc2626; }
+
+  .tabs { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: #f8fafc; }
+  .tabs button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text);
+    border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tabs button:disabled { color: #9ca3af; cursor: default; }
+  .agent-off { padding: 32px 24px; text-align: center; }
+  .dot-off, .dot-on { width: 12px; height: 12px; border-radius: 50%; background: #9ca3af;
+    margin: 0 auto 12px; }
+  .dot-on { background: #22c55e; }
+  .agent-title { font-weight: 700; font-size: 16px; margin: 0 0 8px; }
+  .agent-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px 6px; }
+  .action-text { font-weight: 600; }
+  .agent-body { padding: 6px 16px 20px; }
+  .agent-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--muted); margin: 16px 0 6px; }
+  .callout { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    margin: 6px 0 12px; }
+  .callout.risk { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; font-weight: 600; }
+  .callout.pending { border-style: dashed; color: var(--muted); }
+  .callout ul { margin: 4px 0 0; padding-left: 18px; }
+  .draft-subject { font-weight: 600; margin: 12px 0 6px; }
+  .draft-body { white-space: pre-wrap; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; line-height: 1.5; }
+  .todo-mark { background: #fef3c7; color: #78350f; padding: 0 2px; border-radius: 3px; }
+  .addr { display: grid; grid-template-columns: 48px 1fr; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .addr-label { color: var(--muted); font-weight: 600; }
+  .addr.never { color: #991b1b; }
+  .actions { display: flex; gap: 8px; margin: 14px 0 8px; }
+  .actions button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line);
+    background: #fff; color: #9ca3af; }
+  .actions button:not(:disabled) { color: var(--text); cursor: pointer; }
+  .actions button.primary:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .actions button.danger:not(:disabled) { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+  .hint { color: #92400e; margin: 0 0 8px; }
+  .gate { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 6px 0 12px; background: #fff; }
+  .gate summary { cursor: pointer; }
+  .gate.ok { border-color: #86efac; }
+  .gate.warn { border-color: #fcd34d; background: #fffbeb; }
+  .gate.bad { border-color: #fca5a5; background: #fef2f2; }
+  .gate ul { list-style: none; padding: 0; margin: 8px 0 4px; font-size: 13px; }
+  .gate li { padding: 2px 0; }
+  .gate li.ok { color: #166534; }
+  .gate li.bad { color: #b91c1c; font-weight: 600; }
+  textarea.edit { width: 100%; font: inherit; resize: vertical; }
+  .reject { margin: 12px 0; }
+  .reject input { width: 100%; font: inherit; padding: 6px 8px; margin-top: 4px; border: 1px solid var(--line); border-radius: 6px; }
+  .callout.decided.approved { border-color: #86efac; background: #f0fdf4; color: #14532d; font-weight: 600; }
+  .callout.decided.rejected { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; font-weight: 600; }
+  .rv { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; }
+  .rv.approved { background: #dcfce7; color: #166534; }
+  .rv.rejected { background: #fee2e2; color: #991b1b; }
+  .rv.blocked { background: #b91c1c; color: #fff; }
+  .rv.edited { background: #e0e7ff; color: #3730a3; }
+  .rv.needs { background: #fef3c7; color: #78350f; }
+  .linkish { font: inherit; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+  .traps { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  .trap { background: #b91c1c; color: #fff; font-size: 12px; font-weight: 600; padding: 2px 8px;
+    border-radius: 4px; }
+  .why { margin: 6px 0 12px; padding-left: 20px; }
+  .why li { margin-bottom: 6px; }
+  table.ids { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.ids td { padding: 4px 6px 4px 0; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  .ok { color: #166534; font-weight: 600; }
+  .bad { color: #b91c1c; font-weight: 600; }
+  .lookup { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    margin-bottom: 8px; }
+  .pending-look { border-style: dashed; }
+  .badge { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 4px; margin-left: 4px; }
+  .badge.synth { background: #fef3c7; color: #78350f; }
+  .badge.real { background: #dcfce7; color: #166534; }
+
+  .strip { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 6px 16px;
+    border-top: 1px solid var(--line); background: var(--panel); font-size: 13px; }
+  .strip-label { font-weight: 700; color: var(--banner-text); background: var(--banner);
+    padding: 1px 8px; border-radius: 4px; }
+  .strip-note { margin-left: auto; }
+
+  /* Phone (I3): one screen at a time. The list, then the email with the agent below it. */
+  .back { display: none; }
+  @media (max-width: 760px) {
+    .app { height: auto; min-height: 100vh; }
+    .top { flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
+    .mailbox { display: none; }
+    .switch { margin-left: auto; }
+    .counters { order: 3; width: 100%; margin-left: 0; gap: 12px; font-size: 13px; }
+    .counters b { font-size: 14px; }
+    .banner { padding: 6px 12px; font-size: 13px; }
+    .panes { display: block; }
+    .list-pane, .read-pane, .agent-pane { overflow: visible; border: 0; }
+    .app.detail .list-pane { display: none; }
+    .app:not(.detail) .read-pane, .app:not(.detail) .agent-pane { display: none; }
+    .agent-pane { border-top: 1px solid var(--line); }
+    .back { display: block; margin: 10px 12px 0; font: inherit; font-weight: 600; color: var(--accent);
+      background: none; border: 0; padding: 6px 0; cursor: pointer; }
+    .strip { gap: 6px 12px; padding: 6px 12px; font-size: 13px; }
+    .strip-note { margin-left: 0; }
+  }
+</style>

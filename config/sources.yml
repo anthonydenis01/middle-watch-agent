@@ -1,0 +1,15 @@
+aisstream:
+  url: wss://stream.aisstream.io/v0/stream
+  message_types: [PositionReport, ShipStaticData]
+  subscribe_within_seconds: 3
+  backoff_initial_seconds: 2
+  backoff_max_seconds: 300
+  # Stale feed: reconnect if nothing arrives for this long.
+  idle_timeout_seconds: 120
+nws:
+  base_url: https://api.weather.gov
+  user_agent: "(MiddleWatch, anthonydenis.agency@gmail.com)"
+  retry_after_seconds: 5
+  max_retries: 4
+noaa:
+  base_url: https://noaaocm.blob.core.windows.net/ais/csv2

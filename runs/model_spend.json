@@ -1,0 +1,61 @@
+{
+ "label": "ESTIMATE, list prices x tokens reported by the API",
+ "total_usd": 0.009233,
+ "runs": [
+  {
+   "when": "2026-12-14T12:37:17+00:00",
+   "set": "demo",
+   "first": 3,
+   "model": "anthropic.claude-haiku-5-5",
+   "calls": 3,
+   "cost_usd": 0.0,
+   "stopped": null
+  },
+  {
+   "when": "2026-12-17T03:08:19+00:00",
+   "set": "demo",
+   "first": 3,
+   "model": "anthropic.claude-haiku-5-5",
+   "calls": 3,
+   "cost_usd": 0.0,
+   "stopped": null
+  },
+  {
+   "when": "2026-12-17T03:10:37+00:00",
+   "set": "demo",
+   "first": 1,
+   "model": "anthropic.claude-haiku-5-5",
+   "calls": 1,
+   "cost_usd": 0.0,
+   "stopped": null
+  },
+  {
+   "when": "2026-12-17T03:17:33+00:00",
+   "set": "demo",
+   "first": 3,
+   "model": "claude-haiku-5-5",
+   "calls": 3,
+   "cost_usd": 0.000803,
+   "stopped": null
+  },
+  {
+   "when": "2026-12-17T03:21:06+00:00",
+   "set": "heldout_v2",
+   "first": null,
+   "model": "claude-haiku-5-5",
+   "calls": 32,
+   "cost_usd": 0.008204,
+   "stopped": null
+  },
+  {
+   "when": "2026-12-17T12:46:54+00:00",
+   "set": "cli",
+   "first": null,
+   "email": "E11",
+   "model": "claude-haiku-5-5",
+   "calls": 1,
+   "cost_usd": 0.000226,
+   "stopped": null
+  }
+ ]
+}

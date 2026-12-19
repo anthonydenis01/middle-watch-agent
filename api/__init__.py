@@ -1,1 +1,0 @@
-"""Middle Watch HTTP application."""

@@ -1,0 +1,167 @@
+{
+ "generated_at": "2026-12-08T01:58:54.295318+00:00",
+ "days": [
+  "2026-06-27",
+  "2026-06-28",
+  "2026-06-29",
+  "2026-06-30"
+ ],
+ "ports": [
+  {
+   "id": "lalb",
+   "name": "Los Angeles / Long Beach",
+   "short": "LA/LB",
+   "trend": [
+    {
+     "day": "2026-06-27",
+     "vessels_waited": 3,
+     "median_wait_hours": 9.8,
+     "max_wait_hours": 14.4,
+     "arrivals": 6,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-28",
+     "vessels_waited": 1,
+     "median_wait_hours": 14.7,
+     "max_wait_hours": 14.7,
+     "arrivals": 9,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-29",
+     "vessels_waited": 3,
+     "median_wait_hours": 17.7,
+     "max_wait_hours": 38.7,
+     "arrivals": 4,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-30",
+     "vessels_waited": 3,
+     "median_wait_hours": 3.9,
+     "max_wait_hours": 59.6,
+     "arrivals": 12,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    }
+   ]
+  },
+  {
+   "id": "sav",
+   "name": "Savannah",
+   "short": "Savannah",
+   "trend": [
+    {
+     "day": "2026-06-27",
+     "vessels_waited": 3,
+     "median_wait_hours": 11.8,
+     "max_wait_hours": 23.9,
+     "arrivals": 6,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-28",
+     "vessels_waited": 2,
+     "median_wait_hours": 41.9,
+     "max_wait_hours": 48.0,
+     "arrivals": 5,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-29",
+     "vessels_waited": 3,
+     "median_wait_hours": 43.9,
+     "max_wait_hours": 54.3,
+     "arrivals": 4,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-30",
+     "vessels_waited": 3,
+     "median_wait_hours": 19.9,
+     "max_wait_hours": 30.1,
+     "arrivals": 3,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    }
+   ]
+  },
+  {
+   "id": "hou",
+   "name": "Houston",
+   "short": "Houston",
+   "trend": [
+    {
+     "day": "2026-06-27",
+     "vessels_waited": 9,
+     "median_wait_hours": 4.9,
+     "max_wait_hours": 24.0,
+     "arrivals": 4,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-28",
+     "vessels_waited": 7,
+     "median_wait_hours": 35.0,
+     "max_wait_hours": 48.0,
+     "arrivals": 5,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-29",
+     "vessels_waited": 8,
+     "median_wait_hours": 30.4,
+     "max_wait_hours": 72.0,
+     "arrivals": 1,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-30",
+     "vessels_waited": 9,
+     "median_wait_hours": 18.8,
+     "max_wait_hours": 96.0,
+     "arrivals": 5,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    }
+   ]
+  },
+  {
+   "id": "nynj",
+   "name": "New York / New Jersey",
+   "short": "NY/NJ",
+   "trend": [
+    {
+     "day": "2026-06-27",
+     "vessels_waited": 1,
+     "median_wait_hours": 10.5,
+     "max_wait_hours": 10.5,
+     "arrivals": 5,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-28",
+     "vessels_waited": 2,
+     "median_wait_hours": 5.5,
+     "max_wait_hours": 8.4,
+     "arrivals": 9,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-29",
+     "vessels_waited": 1,
+     "median_wait_hours": 6.8,
+     "max_wait_hours": 6.8,
+     "arrivals": 8,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    },
+    {
+     "day": "2026-06-30",
+     "vessels_waited": 1,
+     "median_wait_hours": 4.5,
+     "max_wait_hours": 4.5,
+     "arrivals": 9,
+     "data_mode": "historical replay: NOAA MarineCadastre AIS"
+    }
+   ]
+  }
+ ]
+}

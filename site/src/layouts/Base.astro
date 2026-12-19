@@ -1,0 +1,79 @@
+---
+interface Props { title: string; page: string }
+const { title, page } = Astro.props;
+const nav = [
+  ['/', 'Inbox agent', 'home'], ['/inbox/', 'Demo', 'inbox'], ['/accuracy/', 'Accuracy', 'accuracy'],
+  ['/today/', 'Port watch', 'today'], ['/ports/lalb/', 'Ports', 'ports'], ['/how/', "How it's built", 'how'],
+  ['/about/', 'About', 'about'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Middle Watch: an open source agent that triages an ocean import desk's shared inbox with real ship positions and terminal tariffs, and never sends. Evaluated on unseen emails." />
+    <title>{title} | Middle Watch</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">Middle Watch</a>
+      <nav>
+        {nav.map(([href, label, id]) => (
+          <a href={href} class={id === page ? 'active' : ''}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <div id="mode-banner" class="banner" data-show={String(["today", "ports"].includes(page))} hidden></div>
+    <main><slot /></main>
+    <footer>
+      <p>Ship positions: NOAA MarineCadastre AIS. Terminal tariffs: published by the terminals. Emails: SYNTHETIC.</p>
+      <p>Open source. Built and evaluated, not deployed. Every number is labelled REAL, SYNTHETIC or ESTIMATE.</p>
+    </footer>
+    <script>
+      import { loadJSON, modeBanner } from '../scripts/data.js';
+      loadJSON('latest.json').then(modeBanner).catch(() => {});
+    </script>
+  </body>
+</html>
+<style is:global>
+  :root {
+    --bg: #0b1220; --panel: #111a2e; --line: #1f2b45; --text: #dbe4f3; --muted: #8796b0;
+    --accent: #38bdf8; --warn: #f59e0b; --bad: #f87171; --good: #34d399;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center;
+    padding: .9rem 16px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; letter-spacing: .04em; color: var(--accent); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a.active, nav a:hover { color: var(--text); }
+  main { max-width: 1040px; margin: 0 auto; padding: 1.25rem 16px 3rem; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem;
+    padding: 1rem 16px; text-align: center; }
+  .banner { background: #3b2a06; color: #fde68a; padding: .5rem 16px; font-size: .9rem; text-align: center; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: .25rem 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; color: var(--muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em; }
+  .asof { color: var(--muted); font-size: .85rem; }
+  .grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; }
+  .card h3 { margin: 0 0 .35rem; font-size: 1rem; }
+  .big { font-size: 1.6rem; font-weight: 700; }
+  .muted { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .tag { display: inline-block; font-size: .75rem; padding: .05rem .45rem; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); margin-right: .25rem; }
+  .sev { font-weight: 700; color: var(--warn); }
+  details summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: .8rem; color: var(--muted); }
+  svg.map { width: 100%; height: auto; background: #0d1628; border-radius: 8px; }
+  .table-wrap { overflow-x: auto; }
+  a { color: var(--accent); }
+</style>

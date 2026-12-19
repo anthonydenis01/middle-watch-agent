@@ -1,0 +1,78 @@
+{
+ "label": "REAL",
+ "note": "Published marine terminal tariffs: terminal free time and terminal charges for loaded import containers, in the version in force on 30 June 2026 (the demo inbox date). They are not the ocean carrier's free time or charges, which are separate and are not looked up here. No carrier website is used (D-043). Read on 8 Dec 2026.",
+ "demo_terminal_by_port": {
+  "label": "SYNTHETIC",
+  "note": "The demo shipment table has no terminal. Each port's demo boxes are placed at one terminal whose tariff is public. Ports not listed have no tariff loaded.",
+  "hou": "barbours_cut",
+  "nynj": "maher"
+ },
+ "terminals": {
+  "barbours_cut": {
+   "status": "loaded",
+   "name": "Port Houston, Barbours Cut Container Terminal",
+   "source": {
+    "title": "Port of Houston Authority Tariff No. 14, effective 1 Apr 2026, Subrules 093 and 093A",
+    "url": "https://porthouston.com/wp-content/uploads/2026/03/Tariff-14.-April-2026.pdf"
+   },
+   "free_time": {
+    "days": 7,
+    "count": "calendar",
+    "start": {"rule": "first_hour_after_discharge", "hour": 6},
+    "quote": "Loaded import containers shall be stored free of charge for seven (7) days ... Free time will begin with the first 6:00 a.m. after receipt."
+   },
+   "charges_after_free_time": {
+    "by_size": {
+     "20": [[1, null, "35.79"]],
+     "40": [[1, null, "71.55"]]
+    },
+    "quote": "After expiration of free time, any container 20' in length will be charged $35.79 per day ... any container 40' in length or greater will be charged $71.55 per day, including days when truck gates are closed for scheduled terminal closures."
+   },
+   "extra_fees": [
+    {
+     "name": "Sustained Import Dwell Fee",
+     "from_day_after_free_time": 8,
+     "rate_usd": "48.53",
+     "quote": "Commencing on the eighth day after expiration of free time ... any such unit will be charged $48.53 per day ... in addition to the demurrage."
+    }
+   ],
+   "limits": [
+    "A box held for a customs exam or USDA inspection gets 10 free days, not 7; not applied.",
+    "The Excessive Import Dwell Fee applies only after Port Houston gives public notice; not applied.",
+    "Free time ends at 6:00 a.m. and truck gates open at 6:00 a.m., so whole days are exact."
+   ]
+  },
+  "maher": {
+   "status": "loaded",
+   "name": "Maher Terminals, Port Elizabeth (NY/NJ)",
+   "source": {
+    "title": "Maher Terminals LLC schedule, revised 2 Feb 2026 (demurrage rates effective 1 May 2026), Free Time and Demurrage on Import Cargo",
+    "url": "https://www.panynj.gov/content/dam/port/doing-business-pdfs/maher-tariff.pdf"
+   },
+   "free_time": {
+    "days": 4,
+    "count": "working",
+    "working_days_assumed": [0, 1, 2, 3, 4],
+    "start": {"rule": "gate_opening_on_a_working_day", "gate_opens_hour_assumed": 8},
+    "quote": "Four (4) Working Days Free Time will be allowed for the removal of containers discharged from Vessels. ... Free Time ... will commence upon the opening of the Terminal Gate on the first Working Day immediately following its first point of rest on the Terminal. In the event that such import Cargo or Container reaches its first place of rest on the Terminal and is updated in the TOS after the opening of the Terminal Gate on any Working Day, then Free Time for such cargo or Container will commence upon the opening of the Terminal Gate on the next Working Day. \"Working Day\" means any calendar day (including Saturdays, Sundays, and Holidays) on which the Terminal Gate is open for the delivery of cargo and/or Containers."
+   },
+   "charges_after_free_time": {
+    "by_size": {
+     "20": [[1, 4, "222.00"], [5, 9, "291.00"], [10, null, "507.00"]],
+     "40": [[1, 4, "222.00"], [5, 9, "291.00"], [10, null, "507.00"]]
+    },
+    "quote": "General Cargo Containers of all dimensions after the expiration of Free Time: 1 - 4 days $222.00 per calendar day; 5 - 9 days $291.00 per calendar day; 10 days and above $507.00 per calendar day."
+   },
+   "extra_fees": [],
+   "limits": [
+    "Maher may apply the carrier's own demurrage terms instead of this schedule (Section IV: \"MTL at its discretion may honor a Carrier's Demurrage provisions\"); the amount is Maher's own schedule.",
+    "The gate opening hour is not in the tariff: 8:00 a.m. is assumed. A box landed before it on a working day starts free time that day.",
+    "General cargo containers only; refrigerated and special equipment have 2 free working days and other rates."
+   ]
+  }
+ },
+ "not_loaded": {
+  "sav": "the Georgia Ports Authority free time rule, Rule 34-505, could not be read in its June 2026 version",
+  "lalb": "the Port of Los Angeles and Long Beach terminal tariffs could not be read"
+ }
+}

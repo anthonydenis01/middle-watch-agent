@@ -1,43 +1,18 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-dist/
-*.egg-info/
-.eggs/
-.venv/
-venv/
-env/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Environment / secrets
 .env
 .env.*
 !.env.example
-*.key
-*.db
-*.db-shm
-*.db-wal
+data/
+*.zst
+__pycache__/
 node_modules/
-.netlify/
-playwright-report/
-test-results/
-
-# Generated synthetic data and run artifacts
-data/out/
-out/
-runs/
-*.jsonl
-!docs/sample_*.jsonl
-
-# OS / editors
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
+.venv/
+.venv-*/
+cdk.out/
+.terraform/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+site/dist/
+site/.astro/
+site/public/data/

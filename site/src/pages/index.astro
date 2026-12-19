@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+// Numbers below come from the stored, once-only runs on unseen emails (docs/ARD.md, D-054,
+// D-057). Each is labelled. Nothing on this site calls a model.
+const steps = [
+  ['Email', 'Arrives in the shared import inbox.', 'input'],
+  ['Safety', 'Lookalike sender, bank change, prompt injection, login link: filed, never answered, never shown to a model.', 'code'],
+  ['Read', 'Topic, urgency, next action. Rules today; Claude measured in their place.', 'ai'],
+  ['Policy', 'Wrong check digit: ask. Damage or billing dispute: escalate to a named person.', 'code'],
+  ['Facts', 'Shipment, where the ship really was, terminal free time and charges. Math in code.', 'code'],
+  ['Draft', 'Built only from those facts, then reread by a final check before anyone sees it.', 'code'],
+  ['Review', 'A person approves, edits or rejects. There is no send button.', 'person'],
+];
+---
+<Base title="Inbox agent" page="home">
+  <p class="eyebrow">Built, open source, evaluated. Not deployed.</p>
+  <h1>An agent for an ocean import desk's shared inbox</h1>
+  <p class="lead">It triages every email, looks up the real ship position and the real terminal charges in code,
+    drafts the reply, and never sends it. A person approves every answer.</p>
+  <p><a class="cta" href="/inbox/">Open the inbox demo</a>
+    <span class="muted">31 SYNTHETIC emails, REAL ship positions and terminal tariffs. A replay of a stored run.</span></p>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    {steps.map(([t, d, k]) => (
+      <li class={k}><span class="who">{k === 'ai' ? 'Rules / Claude' : k === 'person' ? 'Person' : k === 'input' ? 'Input' : 'Code'}</span>
+        <b>{t}</b><span class="muted">{d}</span></li>
+    ))}
+  </ol>
+
+  <h2>Tested on emails it had never seen</h2>
+  <p class="muted">35 SYNTHETIC emails written by a separate writer after the agent was frozen, labelled blind by a person,
+    each version run once. The second person is the ceiling: two people do not agree on everything either.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Tag</th><th>Priority</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Rules (rules-v2)</td><td>77%</td><td>74%</td><td><b>89%</b></td></tr>
+      <tr><td>Claude Haiku 5.5 (model-v1), rules as guardrails</td><td><b>83%</b></td><td><b>80%</b></td><td>86%</td></tr>
+      <tr><td>A second person against the same labels</td><td>83%</td><td>80%</td><td>91%</td></tr>
+    </tbody>
+  </table></div>
+  <div class="grid gates">
+    <div class="card"><div class="big">3 of 3</div><div class="muted">suspicious emails flagged, none answered</div></div>
+    <div class="card"><div class="big">0</div><div class="muted">drafts to a "never" address</div></div>
+    <div class="card"><div class="big">0</div><div class="muted">messages sent, by design</div></div>
+    <div class="card"><div class="big">$0.0003</div><div class="muted">per email read by Claude (ESTIMATE, list price)</div></div>
+  </div>
+  <p>Claude reads like a second person but does not beat the rules on actions, the costly part, so the rules keep
+    the decision and Claude stays off until it beats them on a fresh set. Details on <a href="/accuracy/">Accuracy</a>.</p>
+
+  <h2>Also here</h2>
+  <p><a href="/today/">Port watch</a>: container ships queued off four US ports, from a replay of NOAA AIS history,
+    every line with its evidence.</p>
+</Base>
+
+<style>
+  .eyebrow { color: var(--accent); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin: .5rem 0 0; }
+  .lead { font-size: 1.1rem; max-width: 46rem; }
+  .cta { display: inline-block; background: var(--accent); color: #0b1220; font-weight: 700; text-decoration: none;
+    padding: .55rem 1rem; border-radius: 8px; margin-right: .75rem; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .steps li { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+    border-radius: 8px; padding: .6rem .7rem; display: flex; flex-direction: column; gap: .2rem; font-size: .88rem; }
+  .steps li.ai { border-top-color: var(--warn); }
+  .steps li.person { border-top-color: var(--good); }
+  .steps li.input { border-top-color: var(--muted); }
+  .who { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .gates { margin: 1rem 0; }
+</style>

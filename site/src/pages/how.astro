@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="How it's built" page="how">
+  <h1>How it's built</h1>
+  <p>AI understands, code calculates, a person sends. The model may read an email and propose a tag, a priority and
+    an action; code computes every amount, date and check digit, and has the final say on recipients and safety.</p>
+
+  <h2>Inbox agent</h2>
+  <ul>
+    <li><b>Safety first, in code.</b> Lookalike domains, bank changes, prompt injection and login links are filed for a
+      person, never answered, and never shown to a model.</li>
+    <li><b>Facts from lookups.</b> The shipment (SYNTHETIC table), the ship's position as known when the email arrived
+      (REAL, NOAA AIS, no hindsight) and terminal free time and charges (REAL published tariffs, Houston and NY/NJ).</li>
+    <li><b>Drafts from templates over those facts,</b> then a final check rereads each one: no private word, no wrong
+      recipient, no other customer's shipment, no number that no lookup returned, no bad check digit. A blocked
+      draft cannot be approved.</li>
+    <li><b>No way to send.</b> There is no send code; a test follows every module the agent imports to prove it.</li>
+    <li><b>Claude Haiku 5.5</b> was measured in place of the rules on unseen emails, under a $5 cap checked before every
+      call ($0.009 spent, ESTIMATE). It stays off until it beats the rules.</li>
+  </ul>
+
+  <h2>This site</h2>
+  <p>Static pages on Netlify. They read files built into the site: the stored agent run, the scores, and the port watch
+    replay. No server, no API, no model call.</p>
+
+  <h2>Port watch</h2>
+  <p>Five deterministic detectors (ETA slip, anchor queue, destination change, weather, arrival) decide what goes in
+    the brief; a model may only reword a sentence, and any number it writes must already be in the evidence. Today it
+    runs on NOAA AIS history. A live collector (aisstream.io), storage and a daily job are written for AWS as CDK and
+    tested, not deployed; their estimated cost is about $7 a month (ESTIMATE, sources in
+    <a href="https://github.com/anthonydenis01/middle-watch-agent/blob/main/docs/COST.md">docs/COST.md</a>).</p>
+
+  <p><a href="https://github.com/anthonydenis01/middle-watch-agent/blob/main/docs/ARD.md">Agent requirements</a> ·
+    <a href="https://github.com/anthonydenis01/middle-watch-agent/blob/main/docs/ROLLOUT.md">Rollout plan</a> ·
+    <a href="https://github.com/anthonydenis01/middle-watch-agent/blob/main/docs/DECISIONS.md">All decisions</a></p>
+</Base>

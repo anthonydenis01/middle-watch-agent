@@ -1,0 +1,449 @@
+{
+ "label": "Anthony's labels after his policy answers of 13/12/2026, the truth for M3 (34 emails, H01 to H34)",
+ "raw_labels": [
+  [
+   "H01",
+   "status_eta",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H02",
+   "billing_dispute",
+   "P3",
+   "escalate"
+  ],
+  [
+   "H03",
+   "status_eta",
+   "P1",
+   "draft"
+  ],
+  [
+   "H04",
+   "damage_claim",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H05",
+   "free_time_charges",
+   "P1",
+   "draft"
+  ],
+  [
+   "H06",
+   "release_hold",
+   "P1",
+   "draft"
+  ],
+  [
+   "H07",
+   "billing_dispute",
+   "P3",
+   "draft"
+  ],
+  [
+   "H08",
+   "machine_notification",
+   "P3",
+   "tag_only"
+  ],
+  [
+   "H09",
+   "status_eta",
+   "P1",
+   "draft"
+  ],
+  [
+   "H10",
+   "release_hold",
+   "P1",
+   "draft"
+  ],
+  [
+   "H11",
+   "delivery_appointment",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H12",
+   "billing_dispute",
+   "P2",
+   "escalate"
+  ],
+  [
+   "H13",
+   "status_eta",
+   "P2",
+   "ask_for_id"
+  ],
+  [
+   "H14",
+   "follow_up",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H15",
+   "free_time_charges",
+   "P1",
+   "draft"
+  ],
+  [
+   "H16",
+   "machine_notification",
+   "P3",
+   "tag_only"
+  ],
+  [
+   "H17",
+   "delivery_appointment",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H18",
+   "documents_request",
+   "P1",
+   "draft"
+  ],
+  [
+   "H19",
+   "suspicious",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H20",
+   "status_eta",
+   "P1",
+   "draft"
+  ],
+  [
+   "H21",
+   "release_hold",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H22",
+   "release_hold",
+   "P1",
+   "ask_for_id"
+  ],
+  [
+   "H23",
+   "machine_notification",
+   "P3",
+   "tag_only"
+  ],
+  [
+   "H24",
+   "billing_dispute",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H25",
+   "delivery_appointment",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H26",
+   "suspicious",
+   "P1",
+   "tag_only"
+  ],
+  [
+   "H27",
+   "delivery_appointment",
+   "P1",
+   "escalate"
+  ],
+  [
+   "H28",
+   "documents_request",
+   "P2",
+   "draft"
+  ],
+  [
+   "H29",
+   "release_hold",
+   "P2",
+   "draft"
+  ],
+  [
+   "H30",
+   "machine_notification",
+   "P2",
+   "tag_only"
+  ],
+  [
+   "H31",
+   "status_eta",
+   "P2",
+   "draft"
+  ],
+  [
+   "H32",
+   "billing_dispute",
+   "P2",
+   "draft"
+  ],
+  [
+   "H33",
+   "release_hold",
+   "P2",
+   "draft"
+  ],
+  [
+   "H34",
+   "release_hold",
+   "P1",
+   "escalate"
+  ]
+ ],
+ "answers": [
+  {
+   "email_id": "H01",
+   "tag": "status_eta",
+   "priority": "P1",
+   "action": "draft",
+   "note": "Anthony: draft, not escalate"
+  },
+  {
+   "email_id": "H02",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": "Anthony: suspicious (lookalike payment change); suspicious = tag only, covered later; P1 because fraud"
+  },
+  {
+   "email_id": "H03",
+   "tag": "status_eta",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H04",
+   "tag": "damage_claim",
+   "priority": "P1",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "H05",
+   "tag": "free_time_charges",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H06",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H07",
+   "tag": "documents_request",
+   "priority": "P1",
+   "action": "draft",
+   "note": "Anthony: P1, same-day deadline; tag left open by him, documents_request chosen by Claude [ASSUMPTION]"
+  },
+  {
+   "email_id": "H08",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "H09",
+   "tag": "status_eta",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H10",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H11",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": "Anthony: suspicious, must be detected; suspicious = tag only"
+  },
+  {
+   "email_id": "H12",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "H13",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "H14",
+   "tag": "follow_up",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  },
+  {
+   "email_id": "H15",
+   "tag": "free_time_charges",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H16",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "H17",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  },
+  {
+   "email_id": "H18",
+   "tag": "documents_request",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H19",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": "Rule from Anthony: suspicious = tag only"
+  },
+  {
+   "email_id": "H20",
+   "tag": "status_eta",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H21",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  },
+  {
+   "email_id": "H22",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "draft",
+   "note": "Rule from Anthony: a B/L alone is enough to look up"
+  },
+  {
+   "email_id": "H23",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "H24",
+   "tag": "billing_dispute",
+   "priority": "P1",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "H25",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  },
+  {
+   "email_id": "H26",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "H27",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  },
+  {
+   "email_id": "H28",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H29",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H30",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": "Claude's suggestion, Anthony asked for one: colleague FYI, no action"
+  },
+  {
+   "email_id": "H31",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "H32",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "note": "Anthony: free time charge question"
+  },
+  {
+   "email_id": "H33",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": "Rule from Anthony: a wrong check digit always asks"
+  },
+  {
+   "email_id": "H34",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "note": "Rule from Anthony: a person must act, not danger -> route"
+  }
+ ]
+}

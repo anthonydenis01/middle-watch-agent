@@ -1,0 +1,514 @@
+{
+ "as_of": "2026-12-08T01:58:54.295318+00:00",
+ "definitions": {
+  "late": "arrival more than 12 h after the ETA broadcast 72 h before arrival",
+  "called_late": "an ETA slip of more than 6 h flagged before arrival, using only data available before the arrival"
+ },
+ "graded": 0,
+ "enough_data": false,
+ "min_cases_for_rates": 10,
+ "base_rate_late": null,
+ "counts": {
+  "tp": 0,
+  "fp": 0,
+  "fn": 0,
+  "tn": 0
+ },
+ "precision": null,
+ "recall": null,
+ "f1": null,
+ "predictors": {
+  "eta_slip": {
+   "description": "Our detector: ETA moved later by more than the threshold",
+   "n": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  },
+  "never_late": {
+   "description": "Baseline: trust the broadcast ETA, never call late",
+   "n": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  },
+  "always_late": {
+   "description": "Baseline: call every ship late",
+   "n": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  },
+  "queue_at_destination": {
+   "description": "Baseline: call late when the destination port has a long queue",
+   "n": 0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null
+  }
+ },
+ "sweep": {
+  "split_day": null,
+  "tune_cases": 0,
+  "test_cases": 0,
+  "objective": "f1 on tune (ties: higher precision, then higher threshold)",
+  "rows": [
+   {
+    "threshold_hours": 1.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 2.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 3.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 4.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 6.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 9.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 12.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 18.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   {
+    "threshold_hours": 24.0,
+    "tune": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "test": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    },
+    "all": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "tn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   }
+  ],
+  "chosen_threshold_hours": null,
+  "test_at_chosen": null,
+  "note": "not enough graded arrivals to tune and test (need 10 in each part, have 0 and 0); the threshold stays as configured"
+ },
+ "coverage": {
+  "arrivals_seen": 95,
+  "gradeable": 0,
+  "share_gradeable": 0.0,
+  "ungradeable_reasons": {
+   "never broadcast an ETA while we watched": 95
+  },
+  "by_port": {
+   "hou": {
+    "arrivals": 15,
+    "gradeable": 0,
+    "share_gradeable": 0.0
+   },
+   "lalb": {
+    "arrivals": 31,
+    "gradeable": 0,
+    "share_gradeable": 0.0
+   },
+   "nynj": {
+    "arrivals": 31,
+    "gradeable": 0,
+    "share_gradeable": 0.0
+   },
+   "sav": {
+    "arrivals": 18,
+    "gradeable": 0,
+    "share_gradeable": 0.0
+   }
+  }
+ },
+ "arrivals_seen": 95,
+ "ungradeable_arrivals": 95,
+ "open_calls": 0,
+ "calls_without_arrival": 0,
+ "ground_truth_checks": {
+  "days": 4,
+  "anchor_agreement": {
+   "share": 0.953,
+   "of_reports": 16154,
+   "meaning": "of reports we count as at anchor, share where the ship says 'at anchor'"
+  },
+  "anchor_coverage": {
+   "share": 0.953,
+   "of_reports": 16149,
+   "outside_our_polygons": 0.0,
+   "inside_harbor": 0.014,
+   "meaning": "of stopped ships saying 'at anchor', share our anchor detector counts"
+  },
+  "arrival_confirmation": {
+   "berthed_within_12h": 0.983,
+   "says_moored_within_12h": 0.966,
+   "of_arrivals": 58,
+   "meaning": "of detected arrivals, share seen stopped in the harbor within 12 h"
+  },
+  "by_port": {
+   "hou": {
+    "anchor_agreement": {
+     "share": 0.922,
+     "of_reports": 9135,
+     "meaning": "of reports we count as at anchor, share where the ship says 'at anchor'"
+    },
+    "anchor_coverage": {
+     "share": 0.996,
+     "of_reports": 8454,
+     "outside_our_polygons": 0.0,
+     "inside_harbor": 0.0,
+     "meaning": "of stopped ships saying 'at anchor', share our anchor detector counts"
+    },
+    "arrival_confirmation": {
+     "berthed_within_12h": 1.0,
+     "says_moored_within_12h": 1.0,
+     "of_arrivals": 12,
+     "meaning": "of detected arrivals, share seen stopped in the harbor within 12 h"
+    }
+   },
+   "lalb": {
+    "anchor_agreement": {
+     "share": 0.99,
+     "of_reports": 2402,
+     "meaning": "of reports we count as at anchor, share where the ship says 'at anchor'"
+    },
+    "anchor_coverage": {
+     "share": 0.803,
+     "of_reports": 2964,
+     "outside_our_polygons": 0.0,
+     "inside_harbor": 0.079,
+     "meaning": "of stopped ships saying 'at anchor', share our anchor detector counts"
+    },
+    "arrival_confirmation": {
+     "berthed_within_12h": 1.0,
+     "says_moored_within_12h": 0.9,
+     "of_arrivals": 10,
+     "meaning": "of detected arrivals, share seen stopped in the harbor within 12 h"
+    }
+   },
+   "nynj": {
+    "anchor_agreement": {
+     "share": 0.992,
+     "of_reports": 1136,
+     "meaning": "of reports we count as at anchor, share where the ship says 'at anchor'"
+    },
+    "anchor_coverage": {
+     "share": 0.933,
+     "of_reports": 1208,
+     "outside_our_polygons": 0.0,
+     "inside_harbor": 0.0,
+     "meaning": "of stopped ships saying 'at anchor', share our anchor detector counts"
+    },
+    "arrival_confirmation": {
+     "berthed_within_12h": 0.952,
+     "says_moored_within_12h": 0.952,
+     "of_arrivals": 21,
+     "meaning": "of detected arrivals, share seen stopped in the harbor within 12 h"
+    }
+   },
+   "sav": {
+    "anchor_agreement": {
+     "share": 0.997,
+     "of_reports": 3481,
+     "meaning": "of reports we count as at anchor, share where the ship says 'at anchor'"
+    },
+    "anchor_coverage": {
+     "share": 0.986,
+     "of_reports": 3523,
+     "outside_our_polygons": 0.0,
+     "inside_harbor": 0.0,
+     "meaning": "of stopped ships saying 'at anchor', share our anchor detector counts"
+    },
+    "arrival_confirmation": {
+     "berthed_within_12h": 1.0,
+     "says_moored_within_12h": 1.0,
+     "of_arrivals": 15,
+     "meaning": "of detected arrivals, share seen stopped in the harbor within 12 h"
+    }
+   }
+  }
+ },
+ "misses": [],
+ "false_alarms": [],
+ "cases": []
+}

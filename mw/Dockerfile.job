@@ -1,0 +1,14 @@
+# Daily job image for Lambda (ARM64). Container image because DuckDB + Shapely + boto3
+# is too big to be comfortable in a zip package.
+FROM --platform=linux/arm64 public.ecr.aws/lambda/python:3.12
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt boto3 "anthropic[bedrock]"
+COPY mw ${LAMBDA_TASK_ROOT}/mw
+COPY collector ${LAMBDA_TASK_ROOT}/collector
+COPY pipeline ${LAMBDA_TASK_ROOT}/pipeline
+COPY detectors ${LAMBDA_TASK_ROOT}/detectors
+COPY brief ${LAMBDA_TASK_ROOT}/brief
+COPY eval ${LAMBDA_TASK_ROOT}/eval
+COPY config ${LAMBDA_TASK_ROOT}/config
+ENV MW_DATA_DIR=/tmp/mw
+CMD ["mw.lambda_handler.handler"]

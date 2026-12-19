@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+export function getStaticPaths() {
+  return [
+    { params: { id: 'lalb' }, props: { name: 'Los Angeles / Long Beach' } },
+    { params: { id: 'sav' }, props: { name: 'Savannah' } },
+    { params: { id: 'hou' }, props: { name: 'Houston' } },
+    { params: { id: 'nynj' }, props: { name: 'New York / New Jersey' } },
+  ];
+}
+const { id } = Astro.params;
+const { name } = Astro.props;
+---
+<Base title={name} page="ports">
+  <p><a href="/ports/lalb/">LA/LB</a> · <a href="/ports/sav/">Savannah</a> · <a href="/ports/hou/">Houston</a> · <a href="/ports/nynj/">NY/NJ</a></p>
+  <h1>{name}</h1>
+  <p class="asof" id="asof"></p>
+  <div class="grid">
+    <div class="card"><h3>Anchor queue trend</h3><div id="trend"></div></div>
+    <div class="card"><h3>Ships at anchor, latest day</h3><div id="map"></div></div>
+  </div>
+  <h2>Daily numbers</h2>
+  <div class="table-wrap"><table id="rows"><thead><tr><th>Day</th><th>Ships queued</th><th>Median wait (h)</th><th>Longest (h)</th><th>Arrivals</th><th>Data</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted">Queue = cargo ships under 0.5 kn for 2 h or more inside the anchorage polygon at any time that day.</p>
+  <div id="port-id" data-id={id} hidden></div>
+</Base>
+
+<script>
+  import { loadJSON, esc, num, when, portMap } from '../../scripts/data.js';
+
+  const id = document.getElementById('port-id').dataset.id;
+  Promise.all([loadJSON('ports.json'), loadJSON('latest.json')]).then(([ports, latest]) => {
+    const port = ports.ports.find((p) => p.id === id);
+    const rows = port ? port.trend : [];
+    document.getElementById('asof').textContent = `Trend generated ${when(ports.generated_at)}.`;
+    const max = Math.max(1, ...rows.map((r) => r.vessels_waited || 0));
+    const w = 320, h = 140, bw = w / Math.max(rows.length, 1);
+    document.getElementById('trend').innerHTML = `<svg class="map" viewBox="0 0 ${w} ${h + 18}" role="img" aria-label="Ships queued per day">` +
+      rows.map((r, i) => {
+        const bh = ((r.vessels_waited || 0) / max) * h;
+        return `<rect x="${i * bw + 4}" y="${h - bh}" width="${bw - 8}" height="${bh}" fill="#f59e0b"><title>${r.day}: ${r.vessels_waited} ships</title></rect>` +
+          `<text x="${i * bw + bw / 2}" y="${h + 14}" fill="#8796b0" font-size="10" text-anchor="middle">${r.day.slice(5)}</text>`;
+      }).join('') + '</svg>';
+    document.querySelector('#rows tbody').innerHTML = rows.slice().reverse().map((r) =>
+      `<tr><td>${r.day}</td><td>${r.vessels_waited ?? 0}</td><td>${num(r.median_wait_hours, 1)}</td><td>${num(r.max_wait_hours, 1)}</td><td>${r.arrivals ?? 0}</td><td class="muted">${esc(r.data_mode)}</td></tr>`).join('');
+    const lp = latest.ports.find((p) => p.id === id);
+    if (lp) document.getElementById('map').innerHTML = portMap(lp) +
+      `<p class="muted">Orange: anchorage. Blue: harbor (arrival). Red: ships at anchor, size grows with hours waited. ${latest.day}.</p>`;
+  });
+</script>

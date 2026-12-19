@@ -1,0 +1,333 @@
+{
+ "label": "SYNTHETIC emails (demo), model triage run",
+ "agent": "model-v1",
+ "model": "claude-haiku-5-5",
+ "provider": "anthropic",
+ "endpoint": null,
+ "effort": "medium",
+ "prompt_sha256": "fa76868ef07f07e915b754d1d5eca6a9168f4ed86ffa3e7e5d82cf5216fc8262",
+ "commit": "43c81e0",
+ "cost_usd_estimate": 0.000803,
+ "sent": 0,
+ "calls": [
+  {
+   "email_id": "E01",
+   "rules_tag": "status_eta",
+   "called": true,
+   "tokens_in": 1450,
+   "tokens_out": 310,
+   "cost_usd": 0.0003,
+   "stop_reason": "end_turn",
+   "reply": "{\"tag\": \"unclear_missing_id\", \"priority\": \"P2\", \"action\": \"ask_for_id\", \"reason\": \"The container number WRNU3653249 fails its check digit, so the shipment cannot be identified until the customer confirms the number; the store opening on the 8th is not a deadline today.\"}",
+   "decision": {
+    "tag": "unclear_missing_id",
+    "priority": "P2",
+    "action": "ask_for_id"
+   }
+  },
+  {
+   "email_id": "E02",
+   "rules_tag": "free_time_charges",
+   "called": true,
+   "tokens_in": 1535,
+   "tokens_out": 185,
+   "cost_usd": 0.000246,
+   "stop_reason": "end_turn",
+   "reply": "{\"tag\": \"free_time_charges\", \"priority\": \"P2\", \"action\": \"draft\", \"reason\": \"The customer asks for remaining free days and charges if both containers, which have valid check digits, are picked up Thursday 7/2; this is answerable from shipment facts and is not due today.\"}",
+   "decision": {
+    "tag": "free_time_charges",
+    "priority": "P2",
+    "action": "draft"
+   }
+  },
+  {
+   "email_id": "E03",
+   "rules_tag": "delivery_appointment",
+   "called": true,
+   "tokens_in": 1451,
+   "tokens_out": 223,
+   "cost_usd": 0.000257,
+   "stop_reason": "end_turn",
+   "reply": "{\"tag\": \"delivery_appointment\", \"priority\": \"P1\", \"action\": \"route\", \"reason\": \"The trucker needs a choice between Friday 0800 and a Wednesday 6pm slot for KVLU3032441 by 11 today, so an appointment slot must change and operations must decide before the deadline.\"}",
+   "decision": {
+    "tag": "delivery_appointment",
+    "priority": "P1",
+    "action": "route"
+   }
+  }
+ ],
+ "results": [
+  {
+   "email_id": "E01",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "recipients": {
+    "to": [
+     "tomasz@juniperridgefurniture.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "WRNU3653249",
+      "check_digit_valid": false,
+      "expected_check_digit": 4
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [
+    "bad_check_digit",
+    "missing_id"
+   ],
+   "why": [
+    "Sender: customer (Juniper Ridge Furniture).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v1): unclear_missing_id, P2, ask_for_id. The container number WRNU3653249 fails its check digit, so the shipment cannot be identified until the customer confirms the number; the store opening on the 8th is not a deadline today.",
+    "The model's tag unclear_missing_id replaces the keyword tag status_eta.",
+    "WRNU3653249 fails the ISO 6346 check digit (computed 4, written 9). Not looked up."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: where is my box??",
+    "body": "Good morning Tomasz,\n\nThe container number WRNU3653249 in your email does not pass the check digit, so we could not look it up. Could you confirm the full container number?\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   }
+  },
+  {
+   "email_id": "E02",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "TXGU6520841",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     },
+     {
+      "no": "QTRU6853865",
+      "check_digit_valid": true,
+      "expected_check_digit": 5
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "TXGU6520841",
+     "found": true,
+     "record": {
+      "container_no": "TXGU6520841",
+      "bl_no": "HFFLAX260215",
+      "booking_no": "HFB260330",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-28T17:20:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "QTRU6853865",
+     "found": true,
+     "record": {
+      "container_no": "QTRU6853865",
+      "bl_no": "HFFLAX260216",
+      "booking_no": "HFB260331",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-28T19:45:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9342528",
+     "asked_at": "2026-06-30T12:15:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK ALGOL",
+     "status": "at_berth",
+     "since": "2026-06-28T14:08:01Z",
+     "since_local": "28 Jun 10:08 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:01:25Z",
+     "last_position_local": "30 Jun 08:01 ET",
+     "first_in_harbor": "2026-06-28T13:26:51Z",
+     "first_in_harbor_local": "28 Jun 09:26 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7267,
+     "lon": -118.2595,
+     "sog_kn": 0.0,
+     "text": "MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 08:01 ET)."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "lalb",
+     "container_no": "TXGU6520841",
+     "end_date": "2026-07-02",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+     "asked": "thursday"
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "lalb",
+     "container_no": "QTRU6853865",
+     "end_date": "2026-07-02",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+     "asked": "thursday"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Corvo Coffee Roasters).",
+    "Tag free_time_charges: matched \"free days\".",
+    "Model (model-v1): free_time_charges, P2, draft. The customer asks for remaining free days and charges if both containers, which have valid check digits, are picked up Thursday 7/2; this is answerable from shipment facts and is not due today.",
+    "Vessel (NOAA AIS, REAL): MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 08:01 ET).",
+    "Terminal charges for TXGU6520841 (\"thursday\"): Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+    "Terminal charges for QTRU6853865 (\"thursday\"): Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: FW: containers at LB",
+    "body": "Good morning Ana Lucia,\n\nTXGU6520841 and QTRU6853865 were discharged on June 28.\n\nWe are confirming free time and any charges for TXGU6520841 and QTRU6853865 with the carrier.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   }
+  },
+  {
+   "email_id": "E03",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU3032441",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU3032441",
+     "found": true,
+     "record": {
+      "container_no": "KVLU3032441",
+      "bl_no": "HFFSAV260419",
+      "booking_no": "HFB260350",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "HONG KONG EXPRESS",
+      "imo": "9501356",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T06:00:00-04:00",
+      "discharge_at": "2026-06-30T01:12:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9501356",
+     "asked_at": "2026-06-30T12:58:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "HONG KONG EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-29T13:40:02Z",
+     "since_local": "29 Jun 09:40 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:41:46Z",
+     "last_position_local": "30 Jun 08:41 ET",
+     "first_in_harbor": "2026-06-29T10:58:11Z",
+     "first_in_harbor_local": "29 Jun 06:58 ET",
+     "first_in_harbor_local_day": "2026-06-29",
+     "outbound": false,
+     "lat": 32.139,
+     "lon": -81.1432,
+     "sog_kn": 0.0,
+     "text": "HONG KONG EXPRESS: at berth in the harbor since 29 Jun 09:40 ET (last AIS position 30 Jun 08:41 ET)."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "sav",
+     "container_no": "KVLU3032441",
+     "end_date": "2026-07-03",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Georgia Ports Authority free time rule, Rule 34-505, could not be read in its June 2026 version). No amount given.",
+     "asked": "7/3"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: trucker (Ninebark Drayage).",
+    "Tag delivery_appointment: matched \"appt\".",
+    "Model (model-v1): delivery_appointment, P1, route. The trucker needs a choice between Friday 0800 and a Wednesday 6pm slot for KVLU3032441 by 11 today, so an appointment slot must change and operations must decide before the deadline.",
+    "Priority P1: \"need an answer by 11 today\".",
+    "Vessel (NOAA AIS, REAL): HONG KONG EXPRESS: at berth in the harbor since 29 Jun 09:40 ET (last AIS position 30 Jun 08:41 ET).",
+    "Terminal charges for KVLU3032441 (\"7/3\"): Terminal tariff not loaded (the Georgia Ports Authority free time rule, Rule 34-505, could not be read in its June 2026 version). No amount given.",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null
+  }
+ ]
+}

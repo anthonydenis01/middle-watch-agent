@@ -1,0 +1,1258 @@
+{
+ "day": "2026-06-30",
+ "generated_at": "2026-12-08T01:58:54.295318+00:00",
+ "data_as_of": "2026-06-30T23:59:55+00:00",
+ "data_mode": "historical replay: NOAA MarineCadastre AIS",
+ "headline": "ETA slips n/a in NOAA history, Houston queue 9 ships, 19 h median wait",
+ "summary": {
+  "vessels_slipping": null,
+  "incidents_total": 16,
+  "vessels_tracked": 109,
+  "arrivals": 29,
+  "median_of_port_median_waits_hours": 11.7,
+  "vessels_with_eta": 0
+ },
+ "weather": {
+  "checked": false,
+  "alerts_active": null,
+  "note": "NWS alerts are only checked live; historical days have no weather check."
+ },
+ "ports": [
+  {
+   "id": "lalb",
+   "name": "Los Angeles / Long Beach",
+   "short": "LA/LB",
+   "vessels_seen": 36,
+   "in_port_at_last_report": 24,
+   "arrivals": 12,
+   "vessels_waited": 3,
+   "at_anchor_at_day_end": 1,
+   "median_wait_hours": 3.9,
+   "max_wait_hours": 59.6,
+   "at_anchor": [
+    {
+     "mmsi": 538011108,
+     "name": "LOWLANDS WEALTH",
+     "lat": 33.6664,
+     "lon": -118.1368,
+     "hours_waited": 59.6
+    },
+    {
+     "mmsi": 255805750,
+     "name": "SEALAND BALBOA",
+     "lat": 33.7028,
+     "lon": -118.151,
+     "hours_waited": 3.9
+    },
+    {
+     "mmsi": 636025512,
+     "name": "A ship (name not shown)",
+     "lat": 33.6926,
+     "lon": -118.144,
+     "hours_waited": 2.0
+    }
+   ],
+   "anchorage": [
+    [
+     [
+      -118.0,
+      33.705
+     ],
+     [
+      -118.0,
+      33.55
+     ],
+     [
+      -118.32,
+      33.55
+     ],
+     [
+      -118.32,
+      33.705
+     ],
+     [
+      -118.235,
+      33.705
+     ],
+     [
+      -118.235,
+      33.732
+     ],
+     [
+      -118.18,
+      33.732
+     ],
+     [
+      -118.18,
+      33.745
+     ],
+     [
+      -118.13,
+      33.745
+     ],
+     [
+      -118.13,
+      33.732
+     ],
+     [
+      -118.13,
+      33.705
+     ],
+     [
+      -118.0,
+      33.705
+     ]
+    ]
+   ],
+   "harbor": [
+    [
+     [
+      -118.235,
+      33.705
+     ],
+     [
+      -118.3,
+      33.705
+     ],
+     [
+      -118.3,
+      33.8
+     ],
+     [
+      -118.235,
+      33.8
+     ],
+     [
+      -118.18,
+      33.8
+     ],
+     [
+      -118.13,
+      33.8
+     ],
+     [
+      -118.13,
+      33.745
+     ],
+     [
+      -118.18,
+      33.745
+     ],
+     [
+      -118.18,
+      33.732
+     ],
+     [
+      -118.235,
+      33.732
+     ],
+     [
+      -118.235,
+      33.705
+     ]
+    ]
+   ],
+   "watch": {
+    "lat_min": 33.4,
+    "lat_max": 33.8,
+    "lon_min": -118.6,
+    "lon_max": -117.9
+   }
+  },
+  {
+   "id": "sav",
+   "name": "Savannah",
+   "short": "Savannah",
+   "vessels_seen": 15,
+   "in_port_at_last_report": 9,
+   "arrivals": 3,
+   "vessels_waited": 3,
+   "at_anchor_at_day_end": 2,
+   "median_wait_hours": 19.9,
+   "max_wait_hours": 30.1,
+   "at_anchor": [
+    {
+     "mmsi": 256948000,
+     "name": "CMA CGM POINTE-NOIRE",
+     "lat": 31.9912,
+     "lon": -80.4487,
+     "hours_waited": 30.1
+    },
+    {
+     "mmsi": 245789000,
+     "name": "SPIEGELGRACHT",
+     "lat": 31.9526,
+     "lon": -80.5411,
+     "hours_waited": 19.9
+    },
+    {
+     "mmsi": 563146500,
+     "name": "MAERSK IDAHO",
+     "lat": 31.8615,
+     "lon": -80.5126,
+     "hours_waited": 3.0
+    }
+   ],
+   "anchorage": [
+    [
+     [
+      -80.62,
+      31.85
+     ],
+     [
+      -80.3,
+      31.85
+     ],
+     [
+      -80.3,
+      32.06
+     ],
+     [
+      -80.62,
+      32.06
+     ],
+     [
+      -80.62,
+      31.85
+     ]
+    ]
+   ],
+   "harbor": [
+    [
+     [
+      -81.2,
+      32.03
+     ],
+     [
+      -80.88,
+      32.03
+     ],
+     [
+      -80.88,
+      32.17
+     ],
+     [
+      -81.2,
+      32.17
+     ],
+     [
+      -81.2,
+      32.03
+     ]
+    ]
+   ],
+   "watch": {
+    "lat_min": 31.7,
+    "lat_max": 32.2,
+    "lon_min": -81.2,
+    "lon_max": -80.3
+   }
+  },
+  {
+   "id": "hou",
+   "name": "Houston",
+   "short": "Houston",
+   "vessels_seen": 33,
+   "in_port_at_last_report": 15,
+   "arrivals": 5,
+   "vessels_waited": 9,
+   "at_anchor_at_day_end": 6,
+   "median_wait_hours": 18.8,
+   "max_wait_hours": 96.0,
+   "at_anchor": [
+    {
+     "mmsi": 352006218,
+     "name": "NORD RIVER",
+     "lat": 29.094,
+     "lon": -94.586,
+     "hours_waited": 96.0
+    },
+    {
+     "mmsi": 338446000,
+     "name": "OCEAN GLADIATOR",
+     "lat": 29.1249,
+     "lon": -94.6611,
+     "hours_waited": 95.9
+    },
+    {
+     "mmsi": 352006482,
+     "name": "HMM NABI",
+     "lat": 29.294,
+     "lon": -94.5508,
+     "hours_waited": 60.4
+    },
+    {
+     "mmsi": 368315240,
+     "name": "DREDGE LORRAINE HOOKS",
+     "lat": 29.3116,
+     "lon": -94.8145,
+     "hours_waited": 23.5
+    },
+    {
+     "mmsi": 477215900,
+     "name": "AMOY RAINBOW",
+     "lat": 29.312,
+     "lon": -94.5467,
+     "hours_waited": 18.8
+    },
+    {
+     "mmsi": 636023799,
+     "name": "LONCOMILLA",
+     "lat": 29.2695,
+     "lon": -94.4823,
+     "hours_waited": 14.8
+    },
+    {
+     "mmsi": 209087000,
+     "name": "CAPE PIONEER",
+     "lat": 29.1384,
+     "lon": -94.4903,
+     "hours_waited": 11.4
+    },
+    {
+     "mmsi": 636092883,
+     "name": "CONTI ANNAPURNA",
+     "lat": 29.1519,
+     "lon": -94.5602,
+     "hours_waited": 7.7
+    },
+    {
+     "mmsi": 548930000,
+     "name": "HANTON TRADER VI",
+     "lat": 29.3492,
+     "lon": -94.7389,
+     "hours_waited": 5.5
+    }
+   ],
+   "anchorage": [
+    [
+     [
+      -94.9,
+      29.05
+     ],
+     [
+      -94.45,
+      29.05
+     ],
+     [
+      -94.45,
+      29.36
+     ],
+     [
+      -94.9,
+      29.36
+     ],
+     [
+      -94.9,
+      29.05
+     ]
+    ]
+   ],
+   "harbor": [
+    [
+     [
+      -95.32,
+      29.58
+     ],
+     [
+      -94.95,
+      29.58
+     ],
+     [
+      -94.95,
+      29.8
+     ],
+     [
+      -95.32,
+      29.8
+     ],
+     [
+      -95.32,
+      29.58
+     ]
+    ]
+   ],
+   "watch": {
+    "lat_min": 28.9,
+    "lat_max": 29.8,
+    "lon_min": -95.3,
+    "lon_max": -94.3
+   }
+  },
+  {
+   "id": "nynj",
+   "name": "New York / New Jersey",
+   "short": "NY/NJ",
+   "vessels_seen": 25,
+   "in_port_at_last_report": 17,
+   "arrivals": 9,
+   "vessels_waited": 1,
+   "at_anchor_at_day_end": 1,
+   "median_wait_hours": 4.5,
+   "max_wait_hours": 4.5,
+   "at_anchor": [
+    {
+     "mmsi": 338295000,
+     "name": "CAPE CANAVERAL",
+     "lat": 40.6589,
+     "lon": -74.0458,
+     "hours_waited": 4.5
+    }
+   ],
+   "anchorage": [
+    [
+     [
+      -73.99,
+      40.61
+     ],
+     [
+      -73.99,
+      40.56
+     ],
+     [
+      -74.03,
+      40.56
+     ],
+     [
+      -74.075,
+      40.56
+     ],
+     [
+      -74.075,
+      40.635
+     ],
+     [
+      -74.06,
+      40.635
+     ],
+     [
+      -74.06,
+      40.665
+     ],
+     [
+      -74.03,
+      40.665
+     ],
+     [
+      -74.03,
+      40.635
+     ],
+     [
+      -74.03,
+      40.61
+     ],
+     [
+      -73.99,
+      40.61
+     ]
+    ]
+   ],
+   "harbor": [
+    [
+     [
+      -74.21,
+      40.635
+     ],
+     [
+      -74.06,
+      40.635
+     ],
+     [
+      -74.06,
+      40.72
+     ],
+     [
+      -74.21,
+      40.72
+     ],
+     [
+      -74.21,
+      40.635
+     ]
+    ]
+   ],
+   "watch": {
+    "lat_min": 40.3,
+    "lat_max": 40.75,
+    "lon_min": -74.25,
+    "lon_max": -73.7
+   }
+  }
+ ],
+ "incidents": [
+  {
+   "day": "2026-06-30",
+   "mmsi": 338446000,
+   "name": "OCEAN GLADIATOR",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 75,
+   "drivers": [
+    "anchor_queue well past threshold"
+   ],
+   "sentence": "OCEAN GLADIATOR has waited at least 95.9 h at anchor off Houston since 27 Jun 00:05 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 338446000,
+     "port": "hou",
+     "magnitude": 1.0,
+     "evidence": {
+      "anchored_since": "2026-06-27T00:05:15+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:59:43+00:00",
+      "hours_waited": 95.9,
+      "wait_started_before_data": true,
+      "lat": 29.1249,
+      "lon": -94.6611,
+      "sog_kn": 0.0,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:59:43+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 352006218,
+   "name": "NORD RIVER",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 75,
+   "drivers": [
+    "anchor_queue well past threshold"
+   ],
+   "sentence": "NORD RIVER has waited at least 96.0 h at anchor off Houston since 27 Jun 00:02 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 352006218,
+     "port": "hou",
+     "magnitude": 1.0,
+     "evidence": {
+      "anchored_since": "2026-06-27T00:02:28+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:59:51+00:00",
+      "hours_waited": 96.0,
+      "wait_started_before_data": true,
+      "lat": 29.094,
+      "lon": -94.586,
+      "sog_kn": 0.0,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:59:51+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 352006482,
+   "name": "HMM NABI",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 75,
+   "drivers": [
+    "anchor_queue well past threshold"
+   ],
+   "sentence": "HMM NABI has waited 60.4 h at anchor off Houston since 28 Jun 11:30 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 352006482,
+     "port": "hou",
+     "magnitude": 1.0,
+     "evidence": {
+      "anchored_since": "2026-06-28T11:30:47+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:57:39+00:00",
+      "hours_waited": 60.4,
+      "wait_started_before_data": false,
+      "lat": 29.294,
+      "lon": -94.5508,
+      "sog_kn": 0.0,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:57:39+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 538011108,
+   "name": "LOWLANDS WEALTH",
+   "port": "lalb",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 75,
+   "drivers": [
+    "anchor_queue well past threshold"
+   ],
+   "sentence": "LOWLANDS WEALTH has waited 59.6 h at anchor off LA/LB since 28 Jun 09:15 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 538011108,
+     "port": "lalb",
+     "magnitude": 1.0,
+     "evidence": {
+      "anchored_since": "2026-06-28T09:15:37+00:00",
+      "last_seen_at_anchor": "2026-06-30T20:48:54+00:00",
+      "hours_waited": 59.6,
+      "wait_started_before_data": false,
+      "lat": 33.6664,
+      "lon": -118.1368,
+      "sog_kn": 0.1,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T20:48:54+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 256948000,
+   "name": "CMA CGM POINTE-NOIRE",
+   "port": "sav",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 67,
+   "drivers": [
+    "anchor_queue well past threshold"
+   ],
+   "sentence": "CMA CGM POINTE-NOIRE has waited 30.1 h at anchor off Savannah since 29 Jun 17:49 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 256948000,
+     "port": "sav",
+     "magnitude": 0.6119384057971015,
+     "evidence": {
+      "anchored_since": "2026-06-29T17:49:38+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:58:35+00:00",
+      "hours_waited": 30.1,
+      "wait_started_before_data": false,
+      "lat": 31.9912,
+      "lon": -80.4487,
+      "sog_kn": 0.1,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:58:35+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 368315240,
+   "name": "DREDGE LORRAINE HOOKS",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 64,
+   "drivers": [],
+   "sentence": "DREDGE LORRAINE HOOKS has waited 23.5 h at anchor off Houston since 29 Jun 18:38 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 368315240,
+     "port": "hou",
+     "magnitude": 0.46780193236714973,
+     "evidence": {
+      "anchored_since": "2026-06-29T18:38:25+00:00",
+      "last_seen_at_anchor": "2026-06-30T18:09:33+00:00",
+      "hours_waited": 23.5,
+      "wait_started_before_data": false,
+      "lat": 29.3116,
+      "lon": -94.8145,
+      "sog_kn": 0.3,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T18:09:33+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 245789000,
+   "name": "SPIEGELGRACHT",
+   "port": "sav",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 63,
+   "drivers": [],
+   "sentence": "SPIEGELGRACHT has waited 19.9 h at anchor off Savannah since 30 Jun 00:19 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 245789000,
+     "port": "sav",
+     "magnitude": 0.38913043478260867,
+     "evidence": {
+      "anchored_since": "2026-06-30T00:19:01+00:00",
+      "last_seen_at_anchor": "2026-06-30T20:13:01+00:00",
+      "hours_waited": 19.9,
+      "wait_started_before_data": false,
+      "lat": 31.9526,
+      "lon": -80.5411,
+      "sog_kn": 0.2,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T20:13:01+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 477215900,
+   "name": "AMOY RAINBOW",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 62,
+   "drivers": [],
+   "sentence": "AMOY RAINBOW has waited 18.8 h at anchor off Houston since 30 Jun 05:09 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 477215900,
+     "port": "hou",
+     "magnitude": 0.3652173913043478,
+     "evidence": {
+      "anchored_since": "2026-06-30T05:09:41+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:57:41+00:00",
+      "hours_waited": 18.8,
+      "wait_started_before_data": false,
+      "lat": 29.312,
+      "lon": -94.5467,
+      "sog_kn": 0.1,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:57:41+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 636023799,
+   "name": "LONCOMILLA",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 61,
+   "drivers": [],
+   "sentence": "LONCOMILLA has waited 14.8 h at anchor off Houston since 29 Jun 14:57 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 636023799,
+     "port": "hou",
+     "magnitude": 0.2781521739130435,
+     "evidence": {
+      "anchored_since": "2026-06-29T14:57:12+00:00",
+      "last_seen_at_anchor": "2026-06-30T05:44:54+00:00",
+      "hours_waited": 14.8,
+      "wait_started_before_data": false,
+      "lat": 29.2695,
+      "lon": -94.4823,
+      "sog_kn": 0.3,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T05:44:54+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 209087000,
+   "name": "CAPE PIONEER",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 59,
+   "drivers": [],
+   "sentence": "CAPE PIONEER has waited 11.4 h at anchor off Houston since 30 Jun 12:30 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 209087000,
+     "port": "hou",
+     "magnitude": 0.20543478260869563,
+     "evidence": {
+      "anchored_since": "2026-06-30T12:30:55+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:57:55+00:00",
+      "hours_waited": 11.4,
+      "wait_started_before_data": false,
+      "lat": 29.1384,
+      "lon": -94.4903,
+      "sog_kn": 0.0,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:57:55+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 548930000,
+   "name": "HANTON TRADER VI",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 57,
+   "drivers": [],
+   "sentence": "HANTON TRADER VI has waited 5.5 h at anchor off Houston since 30 Jun 18:27 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 548930000,
+     "port": "hou",
+     "magnitude": 0.07608695652173914,
+     "evidence": {
+      "anchored_since": "2026-06-30T18:27:09+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:57:09+00:00",
+      "hours_waited": 5.5,
+      "wait_started_before_data": false,
+      "lat": 29.3492,
+      "lon": -94.7389,
+      "sog_kn": 0.1,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:57:09+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 636092883,
+   "name": "CONTI ANNAPURNA",
+   "port": "hou",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 57,
+   "drivers": [],
+   "sentence": "CONTI ANNAPURNA has waited 7.7 h at anchor off Houston since 30 Jun 12:23 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 636092883,
+     "port": "hou",
+     "magnitude": 0.12283212560386474,
+     "evidence": {
+      "anchored_since": "2026-06-30T12:23:45+00:00",
+      "last_seen_at_anchor": "2026-06-30T20:02:46+00:00",
+      "hours_waited": 7.7,
+      "wait_started_before_data": false,
+      "lat": 29.1519,
+      "lon": -94.5602,
+      "sog_kn": 0.4,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T20:02:46+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 255805750,
+   "name": "SEALAND BALBOA",
+   "port": "lalb",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 56,
+   "drivers": [],
+   "sentence": "SEALAND BALBOA has waited 3.9 h at anchor off LA/LB since 30 Jun 20:04 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 255805750,
+     "port": "lalb",
+     "magnitude": 0.04131038647342995,
+     "evidence": {
+      "anchored_since": "2026-06-30T20:04:47+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:58:48+00:00",
+      "hours_waited": 3.9,
+      "wait_started_before_data": false,
+      "lat": 33.7028,
+      "lon": -118.151,
+      "sog_kn": 0.1,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:58:48+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 338295000,
+   "name": "CAPE CANAVERAL",
+   "port": "nynj",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 56,
+   "drivers": [],
+   "sentence": "CAPE CANAVERAL has waited 4.5 h at anchor off NY/NJ since 30 Jun 19:32 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 338295000,
+     "port": "nynj",
+     "magnitude": 0.053291062801932375,
+     "evidence": {
+      "anchored_since": "2026-06-30T19:32:08+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:59:13+00:00",
+      "hours_waited": 4.5,
+      "wait_started_before_data": false,
+      "lat": 40.6589,
+      "lon": -74.0458,
+      "sog_kn": 0.0,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:59:13+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 563146500,
+   "name": "MAERSK IDAHO",
+   "port": "sav",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 55,
+   "drivers": [],
+   "sentence": "MAERSK IDAHO has waited 3.0 h at anchor off Savannah since 30 Jun 20:58 UTC, and is still there.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 563146500,
+     "port": "sav",
+     "magnitude": 0.021739130434782608,
+     "evidence": {
+      "anchored_since": "2026-06-30T20:58:01+00:00",
+      "last_seen_at_anchor": "2026-06-30T23:58:01+00:00",
+      "hours_waited": 3.0,
+      "wait_started_before_data": false,
+      "lat": 31.8615,
+      "lon": -80.5126,
+      "sog_kn": 0.3,
+      "still_waiting_at_day_end": true
+     },
+     "observed_at": "2026-06-30T23:58:01+00:00"
+    }
+   ]
+  },
+  {
+   "day": "2026-06-30",
+   "mmsi": 636025512,
+   "name": "A ship (name not shown)",
+   "port": "lalb",
+   "primary": "anchor_queue",
+   "kinds": [
+    "anchor_queue"
+   ],
+   "severity": 55,
+   "drivers": [],
+   "sentence": "A ship (name not shown) has waited 2.0 h at anchor off LA/LB since 30 Jun 19:00 UTC.",
+   "sentence_source": "template",
+   "signals": [
+    {
+     "kind": "anchor_queue",
+     "mmsi": 636025512,
+     "port": "lalb",
+     "magnitude": 0.001074879227053144,
+     "evidence": {
+      "anchored_since": "2026-06-30T19:00:18+00:00",
+      "last_seen_at_anchor": "2026-06-30T21:03:16+00:00",
+      "hours_waited": 2.0,
+      "wait_started_before_data": false,
+      "lat": 33.6926,
+      "lon": -118.144,
+      "sog_kn": 0.4,
+      "still_waiting_at_day_end": false
+     },
+     "observed_at": "2026-06-30T21:03:16+00:00"
+    }
+   ]
+  }
+ ],
+ "arrivals": [
+  {
+   "mmsi": 212205000,
+   "name": "UBC SALERNO",
+   "port": "hou",
+   "arrived_at": "2026-06-30T01:09:16+00:00"
+  },
+  {
+   "mmsi": 212659000,
+   "name": "NORDAMELIA",
+   "port": "sav",
+   "arrived_at": "2026-06-30T05:45:45+00:00"
+  },
+  {
+   "mmsi": 215146000,
+   "name": "CMA CGM ARISTOTE",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T12:02:12+00:00"
+  },
+  {
+   "mmsi": 220164000,
+   "name": "CLEMENTINE MAERSK",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T08:58:09+00:00"
+  },
+  {
+   "mmsi": 236710000,
+   "name": "SEASTAR TROJAN",
+   "port": "hou",
+   "arrived_at": "2026-06-30T04:28:54+00:00"
+  },
+  {
+   "mmsi": 256071000,
+   "name": "CMA CGM MANTA RAY",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T18:49:53+00:00"
+  },
+  {
+   "mmsi": 357486000,
+   "name": "RUKAI BENEFIT",
+   "port": "hou",
+   "arrived_at": "2026-06-30T00:49:05+00:00"
+  },
+  {
+   "mmsi": 367641230,
+   "name": "MARJORIE C",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T15:22:31+00:00"
+  },
+  {
+   "mmsi": 414334000,
+   "name": "REN JIAN 20",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T14:14:42+00:00"
+  },
+  {
+   "mmsi": 432433000,
+   "name": "INDIANA HIGHWAY",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T00:52:56+00:00"
+  },
+  {
+   "mmsi": 432930000,
+   "name": "ATHENS HIGHWAY",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T13:17:08+00:00"
+  },
+  {
+   "mmsi": 477476800,
+   "name": "CSCL INDIAN OCEAN",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T20:55:11+00:00"
+  },
+  {
+   "mmsi": 538008341,
+   "name": "TOMINI FELICITY",
+   "port": "hou",
+   "arrived_at": "2026-06-30T17:25:52+00:00"
+  },
+  {
+   "mmsi": 538012380,
+   "name": "GIGA TRANS",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T11:14:37+00:00"
+  },
+  {
+   "mmsi": 563119000,
+   "name": "NYK JOANNA",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T21:01:25+00:00"
+  },
+  {
+   "mmsi": 563201600,
+   "name": "WAN HAI A05",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T11:40:27+00:00"
+  },
+  {
+   "mmsi": 563262000,
+   "name": "BOHEME",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T15:16:06+00:00"
+  },
+  {
+   "mmsi": 563262700,
+   "name": "EVER MAGUS",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T22:14:35+00:00"
+  },
+  {
+   "mmsi": 563277100,
+   "name": "ALTAMIRA EXPRESS",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T19:25:27+00:00"
+  },
+  {
+   "mmsi": 563286500,
+   "name": "COSCO HOPE",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T02:12:21+00:00"
+  },
+  {
+   "mmsi": 566705000,
+   "name": "APL DUBLIN",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T10:13:23+00:00"
+  },
+  {
+   "mmsi": 636015181,
+   "name": "POHORJE",
+   "port": "sav",
+   "arrived_at": "2026-06-30T11:55:44+00:00"
+  },
+  {
+   "mmsi": 636019342,
+   "name": "GSL ELENI",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T05:57:49+00:00"
+  },
+  {
+   "mmsi": 636019760,
+   "name": "GSL CHRISTEN",
+   "port": "sav",
+   "arrived_at": "2026-06-30T11:45:32+00:00"
+  },
+  {
+   "mmsi": 636020354,
+   "name": "A ship (name not shown)",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T13:26:01+00:00"
+  },
+  {
+   "mmsi": 636022448,
+   "name": "A ship (name not shown)",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T10:17:26+00:00"
+  },
+  {
+   "mmsi": 636022942,
+   "name": "A ship (name not shown)",
+   "port": "nynj",
+   "arrived_at": "2026-06-30T09:18:16+00:00"
+  },
+  {
+   "mmsi": 636023213,
+   "name": "A ship (name not shown)",
+   "port": "lalb",
+   "arrived_at": "2026-06-30T22:25:37+00:00"
+  },
+  {
+   "mmsi": 636023799,
+   "name": "LONCOMILLA",
+   "port": "hou",
+   "arrived_at": "2026-06-30T09:33:20+00:00"
+  }
+ ],
+ "model": {
+  "enabled": false,
+  "model_id": "anthropic.claude-haiku-5-5",
+  "sentences_by_model": 0
+ },
+ "credit": "Vessel data: AISStream.io. Weather: NOAA National Weather Service. Historical AIS: MarineCadastre.gov.",
+ "changes": {
+  "previous_day": "2026-06-29",
+  "ports": [
+   {
+    "id": "lalb",
+    "queue_delta": 0,
+    "median_wait_delta_hours": -13.8
+   },
+   {
+    "id": "sav",
+    "queue_delta": 0,
+    "median_wait_delta_hours": -24.0
+   },
+   {
+    "id": "hou",
+    "queue_delta": 1,
+    "median_wait_delta_hours": -11.6
+   },
+   {
+    "id": "nynj",
+    "queue_delta": 0,
+    "median_wait_delta_hours": -2.3
+   }
+  ],
+  "new_incidents": [
+   209087000,
+   245789000,
+   255805750,
+   548930000,
+   563146500,
+   636025512,
+   636092883
+  ],
+  "continuing_incidents": [
+   256948000,
+   338295000,
+   338446000,
+   352006218,
+   352006482,
+   368315240,
+   477215900,
+   538011108,
+   636023799
+  ],
+  "resolved_incidents": [
+   212205000,
+   218426000,
+   357486000,
+   372280000,
+   477833200,
+   636024074
+  ]
+ },
+ "predictions_log": "written"
+}

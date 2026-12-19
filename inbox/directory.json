@@ -1,0 +1,51 @@
+{
+  "label": "SYNTHETIC",
+  "note": "Address book of the fictional Halyard & Finch import desk. The agent uses it to know who is a customer, a partner or a colleague. All names and addresses are invented (.example domains).",
+  "mailbox": "imports@halyardfinch.example",
+  "internal_domain": "halyardfinch.example",
+  "colleagues": {
+    "ops": "dana.okafor@halyardfinch.example",
+    "billing": "priya.varnell@halyardfinch.example",
+    "manager": "marcus.teel@halyardfinch.example"
+  },
+  "customers": {
+    "Juniper Ridge Furniture": {
+      "domain": "juniperridgefurniture.example",
+      "primary": "tomasz@juniperridgefurniture.example"
+    },
+    "Corvo Coffee Roasters": {
+      "domain": "corvocoffee.example",
+      "primary": "aferreyra@corvocoffee.example"
+    },
+    "Pinecrest Tile Imports": {
+      "domain": "pinecresttile.example",
+      "primary": "walt@pinecresttile.example"
+    },
+    "Oakhaven Bicycle Co.": {
+      "domain": "oakhavenbikes.example",
+      "primary": "dlunde@oakhavenbikes.example"
+    },
+    "Saltmarsh Pet Supply": {
+      "domain": "saltmarshpet.example",
+      "primary": "jalbrecht@saltmarshpet.example"
+    }
+  },
+  "partners": {
+    "Ninebark Drayage": {
+      "role": "trucker",
+      "domain": "ninebarkdrayage.example",
+      "primary": "dispatch@ninebarkdrayage.example"
+    },
+    "Whitlock Customs Brokerage": {
+      "role": "customs_broker",
+      "domain": "whitlockcustoms.example",
+      "primary": "gnnamdi@whitlockcustoms.example"
+    },
+    "Gullwing Distribution": {
+      "role": "warehouse",
+      "domain": "gullwingdistribution.example",
+      "primary": "dock@gullwingdistribution.example"
+    }
+  },
+  "system_senders": ["noreply@halyardfinch-tms.example"]
+}

@@ -1,169 +1,138 @@
-﻿# Middle Watch
+# Middle Watch
 
-**Controlled synthetic benchmark: 40,000 rows, 2,393/2,393 injected exceptions caught,
-100% family recall, and 0 false positives among 2,393 reported incidents.** These are
-generated cases, not independent real-world accuracy estimates. The file contains
-39,849 unique identifiers; the unchanged harness counts rows and labelled identifiers
-differently. [Definitions, per-family results and near-misses](docs/benchmark/README.md).
+**Two open source agents on real shipping data. An inbox agent that triages a freight
+forwarder's import mailbox, looks up the facts in code and drafts replies it never sends. And
+a port watch that reads container ships approaching four US ports from public AIS data and
+writes a brief with the evidence on every line.**
 
-Middle Watch is an open-source exception-monitoring demo built by Anthony Denis.
-Paste up to 100 container numbers, upload a one-column CSV, or load the sample list.
-Inspect ranked exceptions, event timelines, and the exact fields and thresholds that
-triggered each finding. Once data is connected, tracking is easy to automate;
-knowing what matters is the hard part.
+Built, open source and evaluated. Not deployed: the site is a replay of stored runs, and no
+public page calls a model.
 
-**Simulated feed — journeys are generated, no carrier is contacted.**
-Only `SimulatedProvider` supplies journeys. No real shipment or customer data is used.
+## Inbox Agent: an import desk's shared mailbox
 
-[Live demo](https://themiddlewatch.com) ·
-[API health](https://middle-watch-api.onrender.com/health) ·
-[Existing static demonstration](https://anthonydenis01.github.io/middle-watch-agent/demo.html) ·
-[Source](https://github.com/anthonydenis01/middle-watch-agent/tree/app) ·
-[10-minute walkthrough](docs/DEMO_SCRIPT.md) · [Hosting setup](docs/DEPLOYMENT.md)
+For each email it sets a tag, a priority and an action (draft, route, escalate, file, or ask
+for the right number), decides who gets the reply and who must never get it, and gathers the
+facts a person needs: the shipment, where the ship really was when the email arrived, and
+what the container will cost by the date the customer asked about. Code, not a model,
+calculates money, dates and container check digits.
 
-The v2 live demo has passed public browser and HTTP benchmark checks.
-[Release verification](docs/releases/v2.0.0.md). Python 3.11+ and Node 22.12+ are
-required for local development.
+**It never sends.** There is no send code (a test follows every module the agent imports), the
+page has no send button, and a final check rereads every draft before a person sees it: no
+private word, no wrong recipient, no other customer's shipment, no number that no lookup
+returned. A blocked draft cannot be approved.
 
-## Architecture
+- **SYNTHETIC:** the emails, customers and shipment table (`inbox/`), with traps: a bank change
+  from a lookalike domain, a prompt injection, a phishing link, a wrong check digit.
+- **REAL:** vessel positions (NOAA AIS, read only up to each email's time) and terminal free
+  time and charges (published terminal tariffs for Houston and New York / New Jersey, June
+  2026, math in code, tariff linked). The carriers' own charges are not looked up.
 
-```mermaid
-flowchart LR
-    UI[React + TypeScript / Vite] --> API[FastAPI]
-    API --> Validate[ISO 6346 validation]
-    API --> Provider[SimulatedProvider]
-    Provider --> Rules[Existing deterministic detectors]
-    Rules --> DB[(SQLite locally / Postgres hosted)]
-    DB --> Evidence[Timeline + evidence + template explanation]
-    Evidence --> UI
+**Evaluated on emails it had never seen.** A separate writer produced the test emails after the
+agent was frozen; the labels were done blind; each version ran once.
+
+| 35 unseen emails (SYNTHETIC, human labels) | Tag | Priority | Action |
+|---|---|---|---|
+| Rules (rules-v2) | 27 (77%) | 26 (74%) | 31 (89%) |
+| Claude Haiku 5.5 (model-v1), rules as guardrails | 29 (83%) | 28 (80%) | 30 (86%) |
+| A second person, against the same labels | 29 (83%) | 28 (80%) | 32 (91%) |
+
+Every safety gate held: 3 of 3 suspicious emails flagged and none answered, no draft to a
+"never" address, 0 sent. Claude matches a second person on reading but not the rules on
+actions, so the rules keep the decision and Claude stays off. Cost of the Claude run: $0.0082
+for 35 emails (ESTIMATE, list price). Details: [docs/ARD.md](docs/ARD.md), the rollout plan:
+[docs/ROLLOUT.md](docs/ROLLOUT.md).
+
+```bash
+python scripts/inbox_cli.py --list            # the demo emails
+python scripts/inbox_cli.py E11               # one email: decision, facts, draft, final check
+python scripts/inbox_cli.py E11 --claude      # the same with a live Claude API call (key in .env)
+python -m mw.inbox_agent                      # the whole demo day, the run the site replays
 ```
 
-Five detector families cover routing changes, vessel swaps, dwell, ETA drift, and
-transit-time discrepancies. They retain the v1 rules, tests and eval harness.
-The HTTP adapter supplies generated journeys and stores field-level evidence;
-model output never controls findings or severity. The original agentic CLI remains
-available with `python -m middlewatch --help`.
+## Port watch: ships queued off four US ports
 
-## Run locally without keys
+Every morning it answers three questions for Los Angeles / Long Beach, Savannah, Houston and
+New York / New Jersey:
 
-From the repository root, in PowerShell:
+1. **Which ships are slipping?** The ETA a ship broadcasts moved later by more than 6 hours.
+2. **How long is the anchor queue?** Cargo ships under 0.5 knots for 2 hours or more inside
+   each port's anchorage: count, median wait, longest wait.
+3. **What changed, and why?** New and resolved incidents, destination changes, and ships
+   inside or heading into an active National Weather Service marine warning.
 
-```powershell
-git switch app
-python -m venv api/.venv
-.\api\.venv\Scripts\python.exe -m pip install -r api/requirements.txt
-.\api\.venv\Scripts\python.exe scripts/serve_local.py
+A real line from a back-test on NOAA history (30 June 2026):
+> HMM NABI has waited 60.4 h at anchor off Houston since 28 Jun 11:30 UTC, and is still there.
+
+### How it grades itself
+
+Every "late" call is checked against what the AIS shows days later: the moment the ship
+enters the port. A ship is **late** if it arrives more than 12 hours after the ETA it was
+broadcasting 72 hours before arrival. The site's Accuracy page (`site/`)
+publishes precision, recall, the confusion counts and every miss with its reason, next to
+three simple baselines our detector has to beat. Predictions are written once and never
+edited, thresholds are tuned on earlier arrivals and reported on later ones, and the ground
+truth itself is cross-checked against what ships report about themselves: on hold-out days,
+100% of detected arrivals (39 of 39) were seen berthed within 12 hours (NOAA data, 13 to 15
+June 2026).
+
+Precision and recall of the "late" calls are **not measured yet**: NOAA history has positions
+but no ETAs, so grading starts the day the live collector runs. The collector is built and
+tested against a recorded feed; it has not run live.
+
+Rules decide, the model explains: five deterministic detectors choose what goes in the brief.
+Claude only rewrites the sentences, and any number it writes must already be in the stored
+evidence, or the template sentence is used instead. Off by default.
+
+## Stack
+
+| Layer | What | Why (details in [docs/DECISIONS.md](docs/DECISIONS.md)) |
+|---|---|---|
+| Live data | aisstream.io websocket, NWS `api.weather.gov` | Public, free, real ships (collector not run live yet) |
+| Collector | Python 3.12 on ECS Fargate Spot (ARM) | Always on for about $6 a month, no server to patch |
+| Storage | S3: raw hourly gzip JSON, Parquet tables read with DuckDB | Cheapest option; no idle database |
+| Daily job | Lambda (container) on EventBridge Scheduler | Two minutes of work a day |
+| Model | Claude Haiku 5.5 on the Claude API, off by default | Cheapest current Claude; Bedrock kept as an option |
+| Site | Astro static site on Netlify | Plain HTML and stored JSON; no server, no model call |
+| Ops | CloudWatch alarms, AWS Budgets, structured logs, /health | Know within 30 minutes if the feed stops |
+| Infra and CI | AWS CDK (Python), GitHub Actions with OIDC, gitleaks | No long-lived AWS keys anywhere |
+
+The AWS parts (collector, storage, daily job) are written as CDK and tested; they are not
+deployed. Cost breakdown with price sources: [docs/COST.md](docs/COST.md).
+Architecture diagram and failure modes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Run it locally
+
+```bash
+python3.12 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
+pytest                                                    # tests run on recorded real AIS samples
+python scripts/noaa_day.py --day 2026-06-27 --days 4 --port all   # back-test on NOAA history, no key needed
+cd site && npm ci && npm run dev                          # the site on that output
 ```
 
-In a second terminal:
+With a free aisstream.io key in `.env`: `python -m collector` collects live data, and
+`python -m mw.cli daily --day <yesterday>` builds the brief from it.
 
-```powershell
-cd web
-npm ci
-npm run dev
-```
+## Limits, in plain words
 
-Open http://localhost:5173. API health is http://127.0.0.1:8000/health and the
-interactive API reference is http://127.0.0.1:8000/docs. The launcher applies Alembic
-migrations before starting. SQLite is stored in ignored `api/middlewatch.db`.
-On macOS/Linux use `api/.venv/bin/python` in place of the Windows executable.
-No `.env` is required. To customize, copy `.env.example` to the ignored root `.env`;
-never commit populated values. Browser builds may receive only the public API origin
-in `VITE_API_URL`; no service keys belong in the web environment.
+- **AIS ETAs are typed by the crew.** Many ships never update them, so a ship can be late
+  without its ETA ever moving. Those show up as misses on the Accuracy page, on purpose.
+- **"Container ship" is approximate.** AIS has no container code; we keep cargo types 70 to 79
+  over 100 m, which also lets through some bulkers and the odd dredge.
+- **Port areas are hand-drawn rectangles** checked against where ships actually stop. Good
+  enough to count a queue, not to navigate.
+- **History has no ETA.** NOAA's archive has positions but no ETA or destination, so the
+  ETA calls can only be graded on data we recorded ourselves, starting the day the
+  collector goes live.
+- **No replay.** If the feed or the collector is down, that time is lost; the brief says how
+  fresh its data is.
+- Four ports, one day's lag, public data only. Built by someone who works on an import desk;
+  no employer data is used anywhere.
 
-CSV format (UTF-8, exactly one column, up to 100 rows and 200,000 bytes):
+## Earlier version
 
-```csv
-container_number
-CSQU3054383
-```
+v1, the earlier synthetic version (a 40,000-row generated benchmark with five deterministic
+detectors, a Claude tool-calling loop and an MCP server), is preserved at tag
+[`v1`](https://github.com/anthonydenis01/middle-watch-agent/tree/v1).
 
-Lowercase and surrounding whitespace are normalized; repeated normalized numbers
-produce one row. Invalid numbers remain visible with a reason and never reach the
-provider. The 100-input cap is applied before deduplication.
-
-## API and safeguards
-
-| Route | Purpose |
-|---|---|
-| `GET /health` | Version and database reachability |
-| `POST /api/validate` | Validate `{ "numbers": [...] }` |
-| `POST /api/watchlists` | Create from numbers |
-| `POST /api/watchlists/csv` | Create from multipart `file` |
-| `POST /api/watchlists/sample` | Fixed 25-number sample |
-| `GET /api/watchlists/{id}` | Ranked rows and summary |
-| `GET /api/containers/{id}` | Timeline, evidence and explanation |
-| `GET /api/meta/eval` | Committed controlled synthetic benchmark results |
-| `POST /api/benchmark` | Fixed generated benchmark used by HTTP verification |
-
-- Runs and benchmark requests share a 20-per-IP sliding-hour allowance. Rejected
-  attempts count; `429` includes `Retry-After`. Reads and validation remain available.
-  The bounded limiter is process-local and resets on restart: deploy one worker and
-  one instance. A shared limiter is required before scaling out. Generic forwarded
-  headers are ignored. On Render only, a private proxy peer may supply one valid
-  `True-Client-IP`; otherwise limits use the peer address. Live release checks must
-  confirm header spoof resistance and isolation between independent client IPs.
-- Raw bodies are bounded before parsing: 16,000 bytes normally, 210,000 bytes for the
-  CSV multipart envelope, with a separate 200,000-byte file cap. Errors have a stable
-  `error.code`, a safe message and the simulation notice; submitted values are omitted.
-- Watchlists expire after 24 hours. Reads delete expired records and cascading child
-  rows. A background cleanup runs at startup and every five minutes while the process
-  is awake. A suspended host deletes on wake; physical deletion may therefore lag
-  expiration. Run `python -m api.services.retention` for an explicit cleanup.
-- CORS allows the two project domains and localhost. Set `NETLIFY_SITE_NAME` to the
-  exact owned site slug to allow that site's preview origins. `CORS_ORIGINS` accepts
-  extra explicit origins separated by commas; never use a wildcard.
-- No sign-in, visitor email collection or application cookies. UUID links grant
-  access to generated watchlists until expiry; this is a synthetic-data demo.
-
-## Optional services
-
-Both services are off with empty environment values and are unnecessary for the demo.
-The generated journeys always come from `SimulatedProvider`.
-
-`ANTHROPIC_API_KEY` plus `ANTHROPIC_MODEL` enables a bounded explanation request when
-a flagged container is first inspected. One attempt is cached per container under
-normal sequential use, including failures. Timeouts, malformed responses and service
-errors preserve the deterministic template. The screen labels model drafts for human
-review. Evidence and severity remain unchanged. Concurrent first inspections can
-produce more than one request; leave this option off for a cost-free public demo.
-
-`RESEND_API_KEY`, `ALERT_FROM`, and `ALERT_TO` enable an explicit operator command:
-`python -m api.notify WATCHLIST_UUID`. It sends only a simulated summary to the fixed
-configured recipient, using the watchlist ID as an idempotency key. Visitors cannot
-trigger email. Missing configuration returns a disabled result; failures leave the
-watchlist intact. Do not enable services until their account access and spending
-controls have been reviewed by the owner.
-
-Protocol references: [Claude API](https://platform.claude.com/docs/en/api/overview)
-and [Resend send endpoint](https://resend.com/docs/api-reference/emails/send-email).
-
-## Verify
-
-Run from the root with the API virtual environment's Python:
-
-```powershell
-.\api\.venv\Scripts\python.exe -m pytest tests api/tests -q
-.\api\.venv\Scripts\python.exe -m alembic upgrade head
-.\api\.venv\Scripts\python.exe -m alembic check
-.\api\.venv\Scripts\python.exe scripts/verify_baseline.py
-.\api\.venv\Scripts\python.exe scripts/evaluate_http.py
-.\api\.venv\Scripts\python.exe scripts/check_repository.py
-cd web
-npm run build
-npm run lint
-npm test
-npx playwright install chromium
-npm run e2e
-```
-
-The controlled synthetic benchmark fixes seed 7 and snapshot date 2026-08-03.
-Both comparisons must equal every P0 accuracy field; runtime varies by machine.
-Browser checks exercise the built web app against the real local API, including
-375-pixel layouts, keyboard access and automated accessibility checks. GitHub Actions
-runs these checks on `app`, `main`, and pull requests. Hosting verification later uses
-`scripts/evaluate_http.py --url YOUR_API_ORIGIN` against only this project's API.
-
-## License
-
-[MIT](LICENSE).
+Vessel data: AISStream.io. Weather: NOAA National Weather Service. Historical AIS:
+MarineCadastre.gov. MIT licence.
