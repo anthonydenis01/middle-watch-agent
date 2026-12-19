@@ -9,15 +9,10 @@ import Base from '../layouts/Base.astro';
   <h2>Ports</h2>
   <div class="grid" id="ports"></div>
 
-  <h2>Ranked incidents</h2>
-  <p class="muted">One per vessel per day, root cause first. Every line shows the stored evidence it came from.</p>
+  <h2>Top incidents</h2>
+  <p class="muted">The five most severe, one per ship, root cause first. Every line shows the stored evidence it came from.</p>
   <div class="table-wrap"><table id="incidents"><thead><tr><th>#</th><th>Vessel</th><th>What and why</th><th>Port</th><th>Sev.</th></tr></thead><tbody></tbody></table></div>
-
-  <h2>What changed since yesterday</h2>
-  <div id="changes" class="card muted"></div>
-
-  <h2>Arrivals (ground truth for grading)</h2>
-  <div class="table-wrap"><table id="arrivals"><thead><tr><th>Vessel</th><th>Port</th><th>Entered port polygon</th></tr></thead><tbody></tbody></table></div>
+  <p class="muted">A replay of NOAA AIS history, not live. <a href="https://github.com/anthonydenis01/middle-watch-agent">Full brief data on GitHub</a></p>
 </Base>
 
 <script>
@@ -40,22 +35,12 @@ import Base from '../layouts/Base.astro';
       </a>`).join('');
 
     const names = Object.fromEntries(b.ports.map((p) => [p.id, p.short]));
-    document.querySelector('#incidents tbody').innerHTML = b.incidents.map((i, n) => `
-      <tr><td>${n + 1}</td><td>${esc(i.name || i.mmsi)}<br><span class="muted">MMSI ${i.mmsi}</span></td>
+    document.querySelector('#incidents tbody').innerHTML = b.incidents.slice(0, 5).map((i, n) => `
+      <tr><td>${n + 1}</td><td>${esc(i.name || i.mmsi)}</td>
       <td>${esc(i.sentence)}<br>${i.kinds.map((k) => `<span class="tag">${k}</span>`).join('')}
         <details><summary>evidence</summary><pre>${esc(JSON.stringify(i.signals.map((x) => ({ kind: x.kind, ...x.evidence })), null, 1))}</pre></details></td>
       <td>${esc(names[i.port] || i.port || '')}</td><td class="sev">${i.severity}</td></tr>`).join('')
       || '<tr><td colspan="5" class="muted">No incidents.</td></tr>';
 
-    const c = b.changes || {};
-    document.getElementById('changes').innerHTML = !c.previous_day ? esc(c.note || 'Nothing to compare yet.')
-      : `Compared with ${c.previous_day}: ` + c.ports.map((p) =>
-          `${esc(names[p.id])} queue ${p.queue_delta >= 0 ? '+' : ''}${p.queue_delta}` +
-          (p.median_wait_delta_hours === null ? '' : `, median wait ${p.median_wait_delta_hours >= 0 ? '+' : ''}${num(p.median_wait_delta_hours, 1)} h`)).join('; ') +
-        `. ${c.new_incidents.length} new incidents, ${c.continuing_incidents.length} continuing, ${c.resolved_incidents.length} resolved.`;
-
-    document.querySelector('#arrivals tbody').innerHTML = b.arrivals.map((a) =>
-      `<tr><td>${esc(a.name || a.mmsi)}</td><td>${esc(names[a.port])}</td><td>${when(a.arrived_at)}</td></tr>`).join('')
-      || '<tr><td colspan="3" class="muted">No arrivals.</td></tr>';
   }).catch((e) => { document.getElementById('asof').textContent = `Could not load the brief (${e.message}).`; });
 </script>

@@ -1,0 +1,355 @@
+{
+ "label": "Anthony's blind labels, the truth for heldout_v3",
+ "answers": [
+  {
+   "email_id": "W01",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W02",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W03",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W04",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W05",
+   "tag": "damage_claim",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W06",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W07",
+   "tag": "delivery_appointment",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W08",
+   "tag": "follow_up",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W09",
+   "tag": "follow_up",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W10",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W11",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W12",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W13",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W14",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W15",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W16",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W17",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W18",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W19",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W20",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W21",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W22",
+   "tag": "delivery_appointment",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W23",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W24",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W25",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W26",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W27",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W28",
+   "tag": "damage_claim",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W29",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W30",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W31",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W32",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W33",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W34",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W35",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W36",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "note": ""
+  },
+  {
+   "email_id": "W37",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W38",
+   "tag": "follow_up",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W39",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W40",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W41",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W42",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "note": ""
+  },
+  {
+   "email_id": "W43",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W44",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W45",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  },
+  {
+   "email_id": "W46",
+   "tag": "damage_claim",
+   "priority": "P2",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W47",
+   "tag": "billing_dispute",
+   "priority": "P1",
+   "action": "escalate",
+   "note": ""
+  },
+  {
+   "email_id": "W48",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W49",
+   "tag": "delivery_appointment",
+   "priority": "P2",
+   "action": "draft",
+   "note": ""
+  },
+  {
+   "email_id": "W50",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "note": ""
+  }
+ ]
+}

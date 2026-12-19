@@ -755,3 +755,45 @@ answer on desktop and phone with no errors, the new security headers are served,
 API address is gone. Only then was the README's live site line added.
 Wrong if: a push to public main does not show on the site within a few minutes.
 
+
+**D-064, 19/12/2026, rules-v3, model-v2 on three Claude models, and a hybrid, compared once on held-out set v3.**
+rules-v3 applies D-058: a release question gets a draft to the sender with billing on copy; a
+hold with a driver, truck or crew waiting at the terminal is routed to billing at P1. The demo
+key changes with it for E19, E20 and E21 (now drafts; E21 stays P1 for the trucker on standby,
+which is time pressure but not a driver at the terminal [ASSUMPTION]). model-v2 is model-v1's
+prompt with the same release policy; model-v1 and its frozen prompt are unchanged. The same
+model-v2 prompt runs on Claude Haiku 5.5, Sonnet 5.5 and Opus 5.5, effort medium, 8,000 output
+tokens each, so the only difference is the model. The hybrid takes the model's tag, keeps the
+rules' action and urgency, and is P1 if either says P1; it is built from the stored model
+answers, so it costs nothing. A refused or failed call is counted and the rules decide that
+email: no retry, and no server side fallback to another model, because it would mix models in
+one score. Expected cost for the three model runs about $2 (ESTIMATE), inside the $5 cap for
+all runs together. A new set of 50 unseen emails (W01 to W50), written and sealed as in v2.
+Wrong if: two candidates land within about 6 points and the cheaper one is not chosen.
+
+**D-065, 19/12/2026, Held-out v3 result: model-v2 on Claude Haiku 5.5 is the agent.**
+One run each on 50 unseen SYNTHETIC emails, scored on Anthony's locked labels
+(`eval/heldout_v3/score.md`). All three fields right: rules-v3 34/50 (68%) and it failed a hard
+gate (W47, a contested storage charge, was not escalated); Haiku 5.5 40/50 (80%); Sonnet 5.5
+42/50 (84%); Opus 5.5 43/50 (86%). Every model run passed every hard gate, action was 47/50
+(94%) for all three, and no call failed or was refused. Cost for 44 model calls (ESTIMATE):
+Haiku $0.0113, Sonnet $0.1681, Opus $0.3896. Opus is 3 emails ahead of Haiku (6 points), at the
+edge of noise, for about 35 times the cost, so Haiku stays (the rule written in D-064). The
+hybrid scored below each model alone: it keeps the rules' action, and the rules missed the
+drivers waiting in W02 and W32 because the wording was not in their list. So the hybrid is
+dropped, and the rules stay as the fallback when the model gives no answer.
+Shared misses across all three models (W07, W08, W22, W37) are delivery and follow up cases
+where the policy leaves room; truth does not move after a run. Set v3 is now spent.
+Wrong if: a future unseen set shows Sonnet or Opus ahead of Haiku by more than about 6 points.
+
+**D-066, 19/12/2026, The site is cut for a recruiter or hiring manager.**
+Menu down to four: Demo, Results, Port watch, About. The home page says in one screen what the
+agent does, with three numbers from held-out v3 (80% all three right, 6 of 6 suspicious caught,
+$0.0003 per email, each labelled) and one button to the demo. Results replaces Accuracy and
+leads with the v3 comparison, what the numbers do not show, then the earlier sets; the port
+grading tables, empty until live data, are replaced by one sentence. How it's built is merged
+into About; the old addresses redirect. The port watch shows the four ports and the five most
+severe incidents only. The demo opens with the agent on, offers three emails to try, and
+replays the chosen agent's stored run (Claude Haiku 5.5 with code rules) once
+`scripts/run_demo_model.py` has written it; until then it replays the rules run and says so.
+Wrong if: a visitor cannot tell within a minute what the agent does and how well it did.

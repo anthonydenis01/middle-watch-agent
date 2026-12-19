@@ -31,8 +31,9 @@ def _drafted(run):
 def test_a_draft_exactly_where_a_person_may_answer(run):
     for r in run["results"]:
         assert (r["draft"] is not None) == (r["action"] in ("draft", "ask_for_id")), r["email_id"]
-    # rules-v2: routed, escalated and suspicious emails get no draft (policy of 13/12/2026).
-    assert len(_drafted(run)) == 15
+    # rules-v3: routed, escalated and suspicious emails get no draft; a release question
+    # is drafted (D-058).
+    assert len(_drafted(run)) == 18
 
 
 def test_every_amount_in_a_draft_was_returned_by_a_lookup(run):

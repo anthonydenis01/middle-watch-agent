@@ -30,7 +30,7 @@ import run_model_triage as rmt  # noqa: E402
 
 from mw.draft_check import check_draft  # noqa: E402
 from mw.inbox_agent import AGENT_VERSION, INBOX_DIR, Directory, _read_json, triage  # noqa: E402
-from mw.model_triage import MODEL_VERSION, BudgetStop, ModelDecider  # noqa: E402
+from mw.model_triage import MODEL_V2, BudgetStop, ModelDecider  # noqa: E402
 
 CAP = 5.00
 WIDTH = 92
@@ -85,7 +85,7 @@ def show(email_id: str, use_claude: bool, raw: bool) -> int:
 
         led = rmt._ledger()
         decider = ModelDecider(Anthropic(api_key=key), rmt.API_MODEL,
-                               cap_usd=CAP - led["total_usd"])
+                               cap_usd=CAP - led["total_usd"], version=MODEL_V2)
         stopped = ""
         try:
             result = triage(e, book, ships, ais, tariffs, decide=decider)
@@ -100,7 +100,7 @@ def show(email_id: str, use_claude: bool, raw: bool) -> int:
                     "cost_usd": round(decider.spent, 6), "stopped": stopped or None,
                 })
                 rmt.LEDGER.write_text(json.dumps(led, indent=1) + "\n", encoding="utf-8")
-        _head(f"Claude ({rmt.API_MODEL}, {MODEL_VERSION} instructions), live Claude API call")
+        _head(f"Claude ({rmt.API_MODEL}, {MODEL_V2} instructions), live Claude API call")
         call = decider.calls[-1] if decider.calls else {}
         if stopped:
             print(f"  Stopped before calling: {stopped}")

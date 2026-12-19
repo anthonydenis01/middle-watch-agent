@@ -1,13 +1,13 @@
 {
  "label": "SYNTHETIC inbox, rules-only agent run",
- "agent": "rules-v2",
+ "agent": "rules-v3",
  "model": null,
  "inbox": "inbox/synthetic_emails.json",
  "inbox_date": "2026-06-30",
  "note": "Rules only, no model call. Vessel positions are REAL (NOAA AIS), read only up to each email's time. Terminal charges use published terminal tariffs (REAL, Houston and NY/NJ only); math in code; the carrier's own charges are not looked up. Drafts come from fixed templates over those facts (template-v1). The rules were written by people who had read these 31 emails, so a score on them flatters the rules; it is a demo number, not an evaluation.",
  "counts": {
-  "draft": 13,
-  "route": 6,
+  "draft": 16,
+  "route": 3,
   "escalate": 3,
   "tag_only": 7,
   "ask_for_id": 2
@@ -15,9 +15,9 @@
  "gate": "gate-v1",
  "gate_counts": {
   "ready": 11,
-  "needs_edit": 4,
+  "needs_edit": 7,
   "blocked": 0,
-  "no_draft": 16
+  "no_draft": 13
  },
  "sent": 0,
  "results": [
@@ -1947,12 +1947,14 @@
    "email_id": "E19",
    "tag": "release_hold",
    "priority": "P2",
-   "action": "route",
+   "action": "draft",
    "recipients": {
     "to": [
+     "rgarza@oakhavenbikes.example"
+    ],
+    "cc": [
      "priya.varnell@halyardfinch.example"
     ],
-    "cc": [],
     "never": []
    },
    "identifiers": {
@@ -2017,26 +2019,61 @@
    "why": [
     "Sender: customer (Oakhaven Bicycle Co.).",
     "Tag release_hold: matched \"no liberado\".",
-    "Vessel (NOAA AIS, REAL): MAERSK KANSAS: left the harbor at 30 Jun 04:02 ET after its call, heading out (last AIS position 30 Jun 08:43 ET).",
-    "Routed to priya.varnell@halyardfinch.example: a person must act before anyone replies."
+    "Vessel (NOAA AIS, REAL): MAERSK KANSAS: left the harbor at 30 Jun 04:02 ET after its call, heading out (last AIS position 30 Jun 08:43 ET)."
    ],
-   "draft": null,
+   "draft": {
+    "writer": "template-v1",
+    "language": "es",
+    "subject": "RE: Contenedor JPDU4839529 no liberado",
+    "body": "Buenos días Rosa Elena,\n\nEstamos revisando el estado de liberación del contenedor JPDU4839529 y le confirmaremos hoy.\n\nSaludos cordiales,\nDepartamento de importación\nHalyard & Finch",
+    "todo": [
+     "Check the hold with billing or the broker; give the status only, never the internal reason."
+    ]
+   },
    "gate": {
     "gate": "gate-v1",
-    "status": "no_draft",
-    "checks": []
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
    }
   },
   {
    "email_id": "E20",
    "tag": "release_hold",
    "priority": "P2",
-   "action": "route",
+   "action": "draft",
    "recipients": {
     "to": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "cc": [
      "priya.varnell@halyardfinch.example"
     ],
-    "cc": [],
     "never": []
    },
    "identifiers": {
@@ -2101,26 +2138,62 @@
    "why": [
     "Sender: customer (Corvo Coffee Roasters).",
     "Tag release_hold: matched \"hold\".",
-    "Vessel (NOAA AIS, REAL): DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 10:38 ET).",
-    "Routed to priya.varnell@halyardfinch.example: a person must act before anyone replies."
+    "Vessel (NOAA AIS, REAL): DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 10:38 ET)."
    ],
-   "draft": null,
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: ZBXU9776926 HOLD???",
+    "body": "Good morning Ana Lucia,\n\nWe are checking the release status of ZBXU9776926 and will confirm today.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": [
+     "Check the hold with billing or the broker; give the status only, never the internal reason."
+    ]
+   },
    "gate": {
     "gate": "gate-v1",
-    "status": "no_draft",
-    "checks": []
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
    }
   },
   {
    "email_id": "E21",
    "tag": "release_hold",
    "priority": "P1",
-   "action": "route",
+   "action": "draft",
    "recipients": {
     "to": [
+     "gnnamdi@whitlockcustoms.example"
+    ],
+    "cc": [
+     "jalbrecht@saltmarshpet.example",
      "priya.varnell@halyardfinch.example"
     ],
-    "cc": [],
     "never": []
    },
    "identifiers": {
@@ -2186,14 +2259,47 @@
     "Sender: customs_broker (Whitlock Customs Brokerage).",
     "Tag release_hold: matched \"hold\".",
     "Priority P1: \"standby\".",
-    "Vessel (NOAA AIS, REAL): TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 12:47 ET).",
-    "Routed to priya.varnell@halyardfinch.example: a person must act before anyone replies."
+    "Vessel (NOAA AIS, REAL): TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 12:47 ET)."
    ],
-   "draft": null,
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: TXGU9620295 freight hold",
+    "body": "Good day Gloria,\n\nWe are checking the release status of TXGU9620295 and will confirm today.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": [
+     "Check the hold with billing or the broker; give the status only, never the internal reason."
+    ]
+   },
    "gate": {
     "gate": "gate-v1",
-    "status": "no_draft",
-    "checks": []
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
    }
   },
   {

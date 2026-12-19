@@ -1,6 +1,6 @@
 {
  "label": "SYNTHETIC demo set, written with the builder, not a held-out test",
- "agent": "rules-v2",
+ "agent": "rules-v3",
  "tag": {
   "right": 31,
   "of": 31

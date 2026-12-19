@@ -93,9 +93,25 @@ def test_a_bl_alone_is_enough(world):
     assert r["action"] == "draft"
 
 
-def test_a_release_hold_is_routed_to_billing_with_no_draft(world):
+def test_a_release_question_is_drafted_with_billing_on_copy(world):
+    # D-058 (rules-v3): a release question gets a draft; billing is copied.
     r = _t(world, "WRNU3653244 hold", "The terminal shows a hold on WRNU3653244. What is missing?")
-    assert (r["tag"], r["action"]) == ("release_hold", "route")
+    assert (r["tag"], r["action"], r["priority"]) == ("release_hold", "draft", "P2")
+    assert BILLING in r["recipients"]["cc"] and r["draft"] is not None
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "Our driver is waiting at the terminal: hold on WRNU3653244.",
+        "Truck is on site and WRNU3653244 is still on hold.",
+        "El camion esta esperando, WRNU3653244 sigue retenido.",
+    ],
+)
+def test_a_hold_with_a_driver_waiting_is_routed_to_billing_at_p1(world, body):
+    # D-058: someone must act now, so it goes to billing at P1 with no draft.
+    r = _t(world, "WRNU3653244 hold", body)
+    assert (r["tag"], r["action"], r["priority"]) == ("release_hold", "route", "P1")
     assert r["recipients"]["to"] == [BILLING] and r["draft"] is None
 
 

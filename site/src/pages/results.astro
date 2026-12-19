@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+// From eval/heldout_v3/score.md (D-065) and the earlier sets (D-054, D-057). Each version ran once.
+const gh = 'https://github.com/anthonydenis01/middle-watch-agent/blob/main';
+---
+<Base title="Results" page="results">
+  <h1>Tested on 50 emails it had never seen</h1>
+  <p class="lead">A separate writer produced 50 SYNTHETIC import desk emails after every version was frozen. I labelled
+    each one by hand without seeing any agent output. Each version then ran once; the script refuses a second run.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Version</th><th>All three right</th><th class="sm-hide">Topic</th><th class="sm-hide">Urgency</th><th>Action</th><th>Safety checks</th><th>Cost, 50 emails</th></tr></thead>
+    <tbody>
+      <tr><td>Rules only, no AI</td><td>68%</td><td class="sm-hide">78%</td><td class="sm-hide">86%</td><td>84%</td><td class="bad">failed: missed 1 escalation</td><td>free</td></tr>
+      <tr class="win"><td><b>Claude Haiku 5.5</b> + code rules</td><td><b>80%</b></td><td class="sm-hide">88%</td><td class="sm-hide">96%</td><td>94%</td><td class="good">all passed</td><td><b>$0.011</b></td></tr>
+      <tr><td>Claude Sonnet 5.5 + code rules</td><td>84%</td><td class="sm-hide">92%</td><td class="sm-hide">96%</td><td>94%</td><td class="good">all passed</td><td>$0.168</td></tr>
+      <tr><td>Claude Opus 5.5 + code rules</td><td>86%</td><td class="sm-hide">94%</td><td class="sm-hide">94%</td><td>94%</td><td class="good">all passed</td><td>$0.390</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small">Costs are ESTIMATE (list price times the tokens the API reported). Safety checks: every
+    suspicious email flagged and never answered, every damage claim and billing dispute escalated, no draft to an
+    address that must never get one, nothing sent. No model call failed or was refused.</p>
+
+  <h2>Why Haiku</h2>
+  <p>All three models got the action right on 47 of 50 emails and passed every safety check. Opus was three emails
+    ahead of Haiku overall, close to the noise on 50 emails, for about 35 times the cost. The rule for choosing was
+    written before the run: the cheaper model wins unless the gap is larger than that.</p>
+  <p>A hybrid (the model's topic, the rules' action) scored below each model alone, because the rules missed two
+    drivers waiting at a terminal gate when the wording was new to them. The rules now only decide when the model gives
+    no answer.</p>
+
+  <h2>What these numbers do not show</h2>
+  <ul>
+    <li>The emails are SYNTHETIC. Real inbox mail is messier.</li>
+    <li>One person labelled them. Before any run, 27 of my first labels were corrected to match the desk policy I had
+      written; both versions are kept in the repository.</li>
+    <li>The four emails every model missed are delivery and follow up cases where the policy leaves room.</li>
+    <li>The target is 90% on topic and action. A real desk would start with the agent in shadow mode.</li>
+  </ul>
+
+  <h2>Earlier versions</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Version (test set)</th><th>Topic</th><th>Urgency</th><th>Action</th><th>Safety checks</th></tr></thead>
+    <tbody>
+      <tr><td>Rules v1 (34 emails)</td><td>59%</td><td>50%</td><td>62%</td><td class="bad">failed: 2 fraud emails drafted</td></tr>
+      <tr><td>Rules v2 (35 emails)</td><td>77%</td><td>74%</td><td>89%</td><td class="good">passed</td></tr>
+      <tr><td>Claude Haiku 5.5, first prompt (35 emails)</td><td>83%</td><td>80%</td><td>86%</td><td class="good">passed</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted small">Each set was used once and is spent. The 35 email set was also read by the builder before
+    Claude's first prompt was written, so its score is weaker evidence.</p>
+
+  <h2>Port watch</h2>
+  <p>The port watch flags ships likely to arrive late. It cannot be graded yet: NOAA's AIS history has positions but
+    no ETAs, so grading starts only when the live collector runs. The page says so instead of showing a number.</p>
+
+  <p><a href={`${gh}/eval/heldout_v3/score.md`}>Score file with every miss</a> ·
+    <a href={`${gh}/eval/heldout_v3/README.md`}>Test protocol</a> ·
+    <a href={`${gh}/docs/DECISIONS.md`}>All decisions</a></p>
+</Base>
+
+<style>
+  .lead { font-size: 1.05rem; max-width: 48rem; }
+  .small { font-size: .85rem; }
+  tr.win td { background: #eaf3fc; }
+  td.good { color: var(--good); }
+  td.bad { color: var(--bad); }
+  @media (max-width: 600px) { .sm-hide { display: none; } }
+</style>

@@ -32,8 +32,13 @@ from mw.inbox_agent import ACTIONS, FILED_P3, TAGS
 log = logging.getLogger("mw.model_triage")
 
 MODEL_VERSION = "model-v1"
+# model-v2 (D-064): desk policy D-058 for releases, any of three Claude models, same prompt.
+MODEL_V2 = "model-v2"
+VERSIONS = (MODEL_VERSION, MODEL_V2)
 PRIORITIES = ("P1", "P2", "P3")
 MAX_TOKENS = 4000
+# Same output room for every model in the v3 comparison, so no model is cut short first.
+MAX_TOKENS_V2 = 8000
 EFFORT = "medium"
 # USD per million tokens, input and output. Thinking tokens are billed as output.
 # Bedrock offer for Haiku 5.5 read 17/12/2026: $0.10/$0.50 global, $0.11/$0.55 regional. We
@@ -44,6 +49,9 @@ PRICES = {
     "us.anthropic.claude-haiku-5-5": (0.11, 0.55),
     "global.anthropic.claude-haiku-5-5": (0.11, 0.55),
     "anthropic.claude-haiku-4-5": (1.00, 5.00),
+    # Claude API list prices read 19/12/2026, prompts under 200K tokens (D-064).
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),
 }
 
 SYSTEM = """You triage emails that arrive in the shared inbox of a freight forwarder's \
@@ -101,18 +109,37 @@ Reply with one JSON object and nothing else:
 
 PROMPT_SHA256 = hashlib.sha256(SYSTEM.encode("utf-8")).hexdigest()
 
+# model-v2: model-v1 with the release policy of D-058. A release question is drafted (the
+# draft says what is needed, billing on copy); only a hold with someone waiting now is routed.
+_V1_ROUTE = "a release_hold (to billing), "
+_V2_ROUTE = (
+    "a release_hold where a driver, truck or crew is waiting at the terminal right now (to "
+    "billing, always P1), "
+)
+_V1_DRAFT = "the desk can answer from the shipment facts (status, charges, documents, "
+_V2_DRAFT = (
+    "the desk can answer from the shipment facts (a release question with no one waiting at "
+    "the terminal: the draft says what is needed for the release and billing is copied; "
+    "status, charges, documents, "
+)
+assert SYSTEM.count(_V1_ROUTE) == 1 and SYSTEM.count(_V1_DRAFT) == 1
+SYSTEM_V2 = SYSTEM.replace(_V1_ROUTE, _V2_ROUTE).replace(_V1_DRAFT, _V2_DRAFT)
+PROMPT_V2_SHA256 = hashlib.sha256(SYSTEM_V2.encode("utf-8")).hexdigest()
+
 
 class BudgetStop(RuntimeError):
     """The next call could pass the money cap: the run stops before making it."""
 
 
-def guard(rules_tag: str, raw: dict[str, Any], ids: dict[str, Any]) -> dict[str, Any] | None:
+def guard(
+    rules_tag: str, raw: dict[str, Any], ids: dict[str, Any], version: str = MODEL_VERSION
+) -> dict[str, Any] | None:
     """Apply the desk policy to what the model proposed. None means: invalid, rules decide."""
     tag, priority, action = raw.get("tag"), raw.get("priority"), raw.get("action")
     reason = str(raw.get("reason", ""))[:200].replace("—", ",")
     if tag not in TAGS or priority not in PRIORITIES or action not in ACTIONS:
         return None
-    why = [f"Model ({MODEL_VERSION}): {tag}, {priority}, {action}. {reason}".strip()]
+    why = [f"Model ({version}): {tag}, {priority}, {action}. {reason}".strip()]
     if rules_tag == "suspicious":  # never reached by the runner (no call), kept as a backstop
         tag = "suspicious"
     if tag != rules_tag:
@@ -132,7 +159,10 @@ def guard(rules_tag: str, raw: dict[str, Any], ids: dict[str, Any]) -> dict[str,
         # escalate is for danger only, tag_only and ask_for_id need the cases above. Only a
         # release, a delivery and a follow_up may be routed; a release always is.
         p = priority if priority != "P3" else "P2"
-        if tag == "release_hold":
+        if tag == "release_hold" and version == MODEL_V2:
+            # D-058: route only with someone waiting now, and that is always P1.
+            fixed = ("P1", "route") if action == "route" else (p, "draft")
+        elif tag == "release_hold":
             fixed = (p, "route")
         elif tag in ("delivery_appointment", "follow_up"):
             fixed = (p, action if action in ("draft", "route") else "route")
@@ -183,10 +213,17 @@ def parse_reply(text: str) -> dict[str, Any] | None:
 class ModelDecider:
     """The `decide` hook for mw.inbox_agent.triage. Keeps a log of every call and its cost."""
 
-    def __init__(self, client: Any, model_id: str, cap_usd: float) -> None:
+    def __init__(
+        self, client: Any, model_id: str, cap_usd: float, version: str = MODEL_VERSION
+    ) -> None:
         if model_id not in PRICES:
             raise ValueError(f"no price for {model_id}: add it to PRICES before any call")
+        if version not in VERSIONS:
+            raise ValueError(f"unknown model version {version}")
         self.client, self.model_id, self.cap = client, model_id, cap_usd
+        self.version = version
+        self.system = SYSTEM if version == MODEL_VERSION else SYSTEM_V2
+        self.max_tokens = MAX_TOKENS if version == MODEL_VERSION else MAX_TOKENS_V2
         self.price_in, self.price_out = PRICES[model_id]
         self.spent = 0.0
         self.calls: list[dict[str, Any]] = []
@@ -203,7 +240,7 @@ class ModelDecider:
             return None
         user = _facts(email, ctx)
         # Worst case: 4 characters a token is typical; count 1 per 2 characters to be safe.
-        worst = self._cost((len(SYSTEM) + len(user)) // 2, MAX_TOKENS)
+        worst = self._cost((len(self.system) + len(user)) // 2, self.max_tokens)
         if self.spent + worst > self.cap:
             raise BudgetStop(
                 f"spent ${self.spent:.4f}; next call could cost ${worst:.4f}; cap ${self.cap:.2f}"
@@ -213,8 +250,8 @@ class ModelDecider:
         try:
             resp = self.client.messages.create(
                 model=self.model_id,
-                max_tokens=MAX_TOKENS,
-                system=SYSTEM,
+                max_tokens=self.max_tokens,
+                system=self.system,
                 output_config={"effort": EFFORT},
                 messages=[{"role": "user", "content": user}],
             )
@@ -231,13 +268,16 @@ class ModelDecider:
         blocks = [b for b in resp.content if getattr(b, "type", "") == "text"]
         text = "".join(getattr(b, "text", "") for b in blocks)
         rec["reply"] = text[:500]
+        # A refusal or a reply cut at max_tokens is not an answer: the rules decide, and the
+        # run counts it (no server side fallback to another model: it would mix models, D-064).
         if resp.stop_reason != "end_turn":
             rec["error"] = f"stop_reason {resp.stop_reason}"
             return None
         raw = parse_reply(text)
-        out = guard(ctx["rules_tag"], raw, ctx["ids"]) if raw else None
+        out = guard(ctx["rules_tag"], raw, ctx["ids"], self.version) if raw else None
         if out is None:
             rec["error"] = "reply not valid JSON with allowed values"
             return None
         rec["decision"] = {k: out[k] for k in ("tag", "priority", "action")}
+        rec["why"] = out["why"]
         return out

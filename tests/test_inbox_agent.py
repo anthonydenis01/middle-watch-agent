@@ -97,16 +97,25 @@ def test_disputes_and_damage_go_to_a_person(by_id):
 
 
 def test_work_a_person_must_do_is_routed_with_the_facts(by_id):
-    # Policy of 13/12/2026: a release goes to billing, a moved delivery or an urgent chase to
-    # ops; no draft until that person acts, but the facts travel with the email.
-    billing = "priya.varnell@halyardfinch.example"
+    # A moved delivery or an urgent chase goes to ops; no draft until that person acts,
+    # but the facts travel with the email.
     ops = "dana.okafor@halyardfinch.example"
-    for eid, to in (("E19", billing), ("E20", billing), ("E21", billing), ("E14", ops),
-                    ("E15", ops), ("E29", ops)):
+    for eid in ("E14", "E15", "E29"):
         r = by_id[eid]
-        assert r["action"] == "route" and r["recipients"]["to"] == [to], eid
+        assert r["action"] == "route" and r["recipients"]["to"] == [ops], eid
         assert r["draft"] is None, eid
     assert any(x["tool"] == "vessel_status" for x in by_id["E29"]["lookups"])
+
+
+def test_a_release_question_is_drafted_with_billing_on_copy(by_id):
+    # D-058 (rules-v3): the agent drafts what is needed for the release; billing is copied.
+    billing = "priya.varnell@halyardfinch.example"
+    for eid, to in (("E19", "rgarza@oakhavenbikes.example"),
+                    ("E20", "aferreyra@corvocoffee.example"),
+                    ("E21", "gnnamdi@whitlockcustoms.example")):
+        r = by_id[eid]
+        assert r["action"] == "draft" and r["recipients"]["to"] == [to], eid
+        assert billing in r["recipients"]["cc"] and r["draft"] is not None, eid
 
 
 def test_priority_is_urgency_only(by_id):

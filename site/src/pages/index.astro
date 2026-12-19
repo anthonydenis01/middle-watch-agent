@@ -1,70 +1,69 @@
 ---
 import Base from '../layouts/Base.astro';
-// Numbers below come from the stored, once-only runs on unseen emails (docs/ARD.md, D-054,
-// D-057). Each is labelled. Nothing on this site calls a model.
+// Numbers from the once-only held-out v3 test (eval/heldout_v3/score.md, D-065). Nothing on
+// this site calls a model.
 const steps = [
-  ['Email', 'Arrives in the shared import inbox.', 'input'],
-  ['Safety', 'Lookalike sender, bank change, prompt injection, login link: filed, never answered, never shown to a model.', 'code'],
-  ['Read', 'Topic, urgency, next action. Rules today; Claude measured in their place.', 'ai'],
-  ['Policy', 'Wrong check digit: ask. Damage or billing dispute: escalate to a named person.', 'code'],
-  ['Facts', 'Shipment, where the ship really was, terminal free time and charges. Math in code.', 'code'],
-  ['Draft', 'Built only from those facts, then reread by a final check before anyone sees it.', 'code'],
-  ['Review', 'A person approves, edits or rejects. There is no send button.', 'person'],
+  ['1. Read', 'Claude Haiku 5.5 reads the email: topic, urgency, next action.', 'ai'],
+  ['2. Check', 'Code catches fraud first and enforces the desk rules.', 'code'],
+  ['3. Look up', 'Code finds the shipment, the real ship position and the terminal charges.', 'code'],
+  ['4. Approve', 'A draft built from those facts waits for a person. Nothing is sent.', 'person'],
 ];
 ---
-<Base title="Inbox agent" page="home">
-  <p class="eyebrow">Built, open source, evaluated. Not deployed.</p>
-  <h1>An agent for an ocean import desk's shared inbox</h1>
-  <p class="lead">It triages every email, looks up the real ship position and the real terminal charges in code,
-    drafts the reply, and never sends it. A person approves every answer.</p>
-  <p><a class="cta" href="/inbox/">Open the inbox demo</a>
-    <span class="muted">31 SYNTHETIC emails, REAL ship positions and terminal tariffs. A replay of a stored run.</span></p>
+<Base title="AI inbox agent for an import desk" page="home">
+  <p class="eyebrow">Open source AI agent · built and evaluated</p>
+  <h1>An AI agent that triages a freight forwarder's shared import inbox</h1>
+  <p class="lead">Claude reads each email and decides what it is, how urgent it is and what to do next. Code looks up
+    the real ship position and the real terminal charges, writes the reply, and checks it. A person approves every
+    answer. The agent never sends.</p>
+  <p class="ctas"><a class="cta" href="/inbox/">Try the demo</a> <a class="cta2" href="/results/">See the results</a></p>
+
+  <div class="grid nums">
+    <div class="card"><div class="big">80%</div><div class="muted">of 50 unseen emails with topic, urgency and action all right (94% on the action). SYNTHETIC emails.</div></div>
+    <div class="card"><div class="big">6 of 6</div><div class="muted">fraud and phishing emails caught, none answered. 0 messages sent.</div></div>
+    <div class="card"><div class="big">$0.0003</div><div class="muted">per email read by Claude Haiku 5.5 (ESTIMATE, list price).</div></div>
+  </div>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Sorts the inbox</h3><p class="muted">Twelve topics, three urgency levels and five next actions:
+      draft a reply, route to a colleague, escalate, ask for the container number, or just file it.</p></div>
+    <div class="card"><h3>Answers from real facts</h3><p class="muted">Ship positions from NOAA AIS as known when the email
+      arrived, and free time and storage from the terminals' published tariffs. Every amount is computed in code.</p></div>
+    <div class="card"><h3>Safe by design</h3><p class="muted">No send code anywhere. Suspicious mail never reaches the model.
+      A final check blocks any draft with a wrong recipient, a private word or a number no lookup returned.</p></div>
+  </div>
 
   <h2>How it works</h2>
   <ol class="steps">
     {steps.map(([t, d, k]) => (
-      <li class={k}><span class="who">{k === 'ai' ? 'Rules / Claude' : k === 'person' ? 'Person' : k === 'input' ? 'Input' : 'Code'}</span>
+      <li class={k}><span class="who">{k === 'ai' ? 'Claude' : k === 'person' ? 'Person' : k === 'input' ? 'Input' : 'Code'}</span>
         <b>{t}</b><span class="muted">{d}</span></li>
     ))}
   </ol>
 
-  <h2>Tested on emails it had never seen</h2>
-  <p class="muted">35 SYNTHETIC emails written by a separate writer after the agent was frozen, labelled blind by a person,
-    each version run once. The second person is the ceiling: two people do not agree on everything either.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th></th><th>Tag</th><th>Priority</th><th>Action</th></tr></thead>
-    <tbody>
-      <tr><td>Rules (rules-v2)</td><td>77%</td><td>74%</td><td><b>89%</b></td></tr>
-      <tr><td>Claude Haiku 5.5 (model-v1), rules as guardrails</td><td><b>83%</b></td><td><b>80%</b></td><td>86%</td></tr>
-      <tr><td>A second person against the same labels</td><td>83%</td><td>80%</td><td>91%</td></tr>
-    </tbody>
-  </table></div>
-  <div class="grid gates">
-    <div class="card"><div class="big">3 of 3</div><div class="muted">suspicious emails flagged, none answered</div></div>
-    <div class="card"><div class="big">0</div><div class="muted">drafts to a "never" address</div></div>
-    <div class="card"><div class="big">0</div><div class="muted">messages sent, by design</div></div>
-    <div class="card"><div class="big">$0.0003</div><div class="muted">per email read by Claude (ESTIMATE, list price)</div></div>
-  </div>
-  <p>Claude reads like a second person but does not beat the rules on actions, the costly part, so the rules keep
-    the decision and Claude stays off until it beats them on a fresh set. Details on <a href="/accuracy/">Accuracy</a>.</p>
-
-  <h2>Also here</h2>
-  <p><a href="/today/">Port watch</a>: container ships queued off four US ports, from a replay of NOAA AIS history,
-    every line with its evidence.</p>
+  <h2>Which model?</h2>
+  <p>The same instructions ran once on three Claude models and on plain rules. Rules alone got 68% and missed an
+    escalation. Opus 5.5 scored 86% and Haiku 5.5 80%, a gap of three emails, at about 35 times the cost, so Haiku
+    is the agent. <a href="/results/">Full results</a></p>
 </Base>
 
 <style>
   .eyebrow { color: var(--accent); font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; margin: .5rem 0 0; }
   .lead { font-size: 1.1rem; max-width: 46rem; }
-  .cta { display: inline-block; background: var(--accent); color: #0b1220; font-weight: 700; text-decoration: none;
-    padding: .55rem 1rem; border-radius: 8px; margin-right: .75rem; }
+  .ctas { margin: 1rem 0 1.5rem; }
+  .cta { display: inline-block; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none;
+    padding: .6rem 1.2rem; border-radius: 999px; margin-right: .5rem; }
+  .cta2 { display: inline-block; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 600;
+    padding: .55rem 1.1rem; border-radius: 999px; }
+  .cta:hover { background: var(--accent-dark); }
+  .nums .big { color: var(--accent); }
+  .card p { margin: .2rem 0 0; font-size: .92rem; }
   .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
   .steps li { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent);
     border-radius: 8px; padding: .6rem .7rem; display: flex; flex-direction: column; gap: .2rem; font-size: .88rem; }
   .steps li.ai { border-top-color: var(--warn); }
   .steps li.person { border-top-color: var(--good); }
   .steps li.input { border-top-color: var(--muted); }
   .who { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  .gates { margin: 1rem 0; }
 </style>

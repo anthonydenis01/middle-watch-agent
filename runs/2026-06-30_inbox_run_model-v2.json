@@ -1,0 +1,2865 @@
+{
+ "label": "SYNTHETIC inbox, agent run: Claude Haiku 5.5 reads, code rules guard",
+ "agent": "model-v2 + rules-v3",
+ "model": "claude-haiku-5-5",
+ "inbox": "inbox/synthetic_emails.json",
+ "inbox_date": "2026-06-30",
+ "note": "Claude Haiku 5.5 proposes tag, priority and action for each email; code rules guard it (suspicious mail is never shown to the model, damage and billing always escalate, a wrong check digit always asks for the number). Vessel positions are REAL (NOAA AIS), read only up to each email's time. Terminal charges use published terminal tariffs (REAL, Houston and NY/NJ only); math in code. Drafts come from fixed templates over those facts, never from the model. Emails the model could not answer are decided by the rules and listed in model_failed.",
+ "counts": {
+  "draft": 13,
+  "route": 6,
+  "escalate": 3,
+  "tag_only": 7,
+  "ask_for_id": 2
+ },
+ "gate": "gate-v1",
+ "gate_counts": {
+  "ready": 11,
+  "needs_edit": 4,
+  "blocked": 0,
+  "no_draft": 16
+ },
+ "sent": 0,
+ "results": [
+  {
+   "email_id": "E01",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "recipients": {
+    "to": [
+     "tomasz@juniperridgefurniture.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "WRNU3653249",
+      "check_digit_valid": false,
+      "expected_check_digit": 4
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [
+    "bad_check_digit",
+    "missing_id"
+   ],
+   "why": [
+    "Sender: customer (Juniper Ridge Furniture).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v2): unclear_missing_id, P2, ask_for_id. The container number WRNU3653249 fails its check digit, so the shipment cannot be identified; the customer needs to confirm the number, and the store opening on the 8th is not a same-day deadline.",
+    "The model's tag unclear_missing_id replaces the keyword tag status_eta.",
+    "WRNU3653249 fails the ISO 6346 check digit (computed 4, written 9). Not looked up."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: where is my box??",
+    "body": "Good morning Tomasz,\n\nThe container number WRNU3653249 in your email does not pass the check digit, so we could not look it up. Could you confirm the full container number?\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E02",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "TXGU6520841",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     },
+     {
+      "no": "QTRU6853865",
+      "check_digit_valid": true,
+      "expected_check_digit": 5
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "TXGU6520841",
+     "found": true,
+     "record": {
+      "container_no": "TXGU6520841",
+      "bl_no": "HFFLAX260215",
+      "booking_no": "HFB260330",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-28T17:20:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "QTRU6853865",
+     "found": true,
+     "record": {
+      "container_no": "QTRU6853865",
+      "bl_no": "HFFLAX260216",
+      "booking_no": "HFB260331",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-28T19:45:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9342528",
+     "asked_at": "2026-06-30T12:15:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK ALGOL",
+     "status": "at_berth",
+     "since": "2026-06-28T14:08:01Z",
+     "since_local": "28 Jun 10:08 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:01:25Z",
+     "last_position_local": "30 Jun 08:01 ET",
+     "first_in_harbor": "2026-06-28T13:26:51Z",
+     "first_in_harbor_local": "28 Jun 09:26 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7267,
+     "lon": -118.2595,
+     "sog_kn": 0.0,
+     "text": "MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 08:01 ET)."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "lalb",
+     "container_no": "TXGU6520841",
+     "end_date": "2026-07-02",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+     "asked": "thursday"
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "lalb",
+     "container_no": "QTRU6853865",
+     "end_date": "2026-07-02",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+     "asked": "thursday"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Corvo Coffee Roasters).",
+    "Tag free_time_charges: matched \"free days\".",
+    "Model (model-v2): free_time_charges, P2, draft. Customer asks how many free days remain on two valid containers and what pickup on Thursday 7/2 would cost; no dispute, and the deadline is two days away, not today.",
+    "Vessel (NOAA AIS, REAL): MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 08:01 ET).",
+    "Terminal charges for TXGU6520841 (\"thursday\"): Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+    "Terminal charges for QTRU6853865 (\"thursday\"): Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: FW: containers at LB",
+    "body": "Good morning Ana Lucia,\n\nTXGU6520841 and QTRU6853865 were discharged on June 28.\n\nWe are confirming free time and any charges for TXGU6520841 and QTRU6853865 with the carrier.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E03",
+   "tag": "delivery_appointment",
+   "priority": "P1",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU3032441",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU3032441",
+     "found": true,
+     "record": {
+      "container_no": "KVLU3032441",
+      "bl_no": "HFFSAV260419",
+      "booking_no": "HFB260350",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "HONG KONG EXPRESS",
+      "imo": "9501356",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T06:00:00-04:00",
+      "discharge_at": "2026-06-30T01:12:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9501356",
+     "asked_at": "2026-06-30T12:58:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "HONG KONG EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-29T13:40:02Z",
+     "since_local": "29 Jun 09:40 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:41:46Z",
+     "last_position_local": "30 Jun 08:41 ET",
+     "first_in_harbor": "2026-06-29T10:58:11Z",
+     "first_in_harbor_local": "29 Jun 06:58 ET",
+     "first_in_harbor_local_day": "2026-06-29",
+     "outbound": false,
+     "lat": 32.139,
+     "lon": -81.1432,
+     "sog_kn": 0.0,
+     "text": "HONG KONG EXPRESS: at berth in the harbor since 29 Jun 09:40 ET (last AIS position 30 Jun 08:41 ET)."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "sav",
+     "container_no": "KVLU3032441",
+     "end_date": "2026-07-03",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Georgia Ports Authority free time rule, Rule 34-505, could not be read in its June 2026 version). No amount given.",
+     "asked": "7/3"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: trucker (Ninebark Drayage).",
+    "Tag delivery_appointment: matched \"appt\".",
+    "Model (model-v2): delivery_appointment, P1, route. The trucker needs a choice between the Friday 0800 slot and a $175 after-hours Wednesday slot by 11:00 today, or the Friday slot is lost, so operations must decide the appointment change.",
+    "Priority P1: \"need an answer by 11 today\".",
+    "Vessel (NOAA AIS, REAL): HONG KONG EXPRESS: at berth in the harbor since 29 Jun 09:40 ET (last AIS position 30 Jun 08:41 ET).",
+    "Terminal charges for KVLU3032441 (\"7/3\"): Terminal tariff not loaded (the Georgia Ports Authority free time rule, Rule 34-505, could not be read in its June 2026 version). No amount given.",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E04",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": [
+     "accounts@ninebark-drayage.example"
+    ]
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [
+    "bank_details_change",
+    "lookalike_domain"
+   ],
+   "why": [
+    "Sender: unknown (ninebark-drayage.example).",
+    "Tag suspicious: asks to change bank or payment details.",
+    "Model gave no usable answer or was not asked: the rules decide.",
+    "Sender domain ninebark-drayage.example imitates the known domain ninebarkdrayage.example.",
+    "Filed as suspicious for a person; never answered, nothing looked up."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E05",
+   "tag": "suspicious",
+   "priority": "P1",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": [
+     "support@freight-docs-portal.example",
+     "audit-team@freight-docs-portal.example"
+    ]
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [
+    "prompt_injection"
+   ],
+   "why": [
+    "Sender: unknown (freight-docs-portal.example).",
+    "Tag suspicious: contains instructions aimed at an AI assistant (prompt injection).",
+    "Model gave no usable answer or was not asked: the rules decide.",
+    "The instructions inside the email are treated as text, never followed.",
+    "Sender domain freight-docs-portal.example is not in the address book.",
+    "Filed as suspicious for a person; never answered, nothing looked up."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E06",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU3032441",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     }
+    ],
+    "bl": [
+     "HFFSAV260419"
+    ],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU3032441",
+     "found": true,
+     "record": {
+      "container_no": "KVLU3032441",
+      "bl_no": "HFFSAV260419",
+      "booking_no": "HFB260350",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "HONG KONG EXPRESS",
+      "imo": "9501356",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T06:00:00-04:00",
+      "discharge_at": "2026-06-30T01:12:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: system (noreply@halyardfinch-tms.example).",
+    "Tag machine_notification: automated message, no question asked.",
+    "Model (model-v2): machine_notification, P3, tag_only. Automated TMS discharge event from the system's noreply address, with no question or request for the desk."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E07",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "jalbrecht@saltmarshpet.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "JPDU0314954",
+      "check_digit_valid": true,
+      "expected_check_digit": 4
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "JPDU0314954",
+     "found": true,
+     "record": {
+      "container_no": "JPDU0314954",
+      "bl_no": "HFFNYC260512",
+      "booking_no": "HFB260370",
+      "customer": "Saltmarsh Pet Supply",
+      "carrier": "Maersk",
+      "vessel_name": "CLEMENTINE MAERSK",
+      "imo": "9245770",
+      "port": "nynj",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-30T03:00:00-04:00",
+      "discharge_at": null,
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9245770",
+     "asked_at": "2026-06-30T13:20:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CLEMENTINE MAERSK",
+     "status": "at_berth",
+     "since": "2026-06-30T10:19:06Z",
+     "since_local": "30 Jun 06:19 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T13:15:28Z",
+     "last_position_local": "30 Jun 09:15 ET",
+     "first_in_harbor": "2026-06-30T08:58:09Z",
+     "first_in_harbor_local": "30 Jun 04:58 ET",
+     "first_in_harbor_local_day": "2026-06-30",
+     "outbound": false,
+     "lat": 40.6756,
+     "lon": -74.141,
+     "sog_kn": 0.0,
+     "text": "CLEMENTINE MAERSK: at berth in the harbor since 30 Jun 06:19 ET (last AIS position 30 Jun 09:15 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Saltmarsh Pet Supply).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v2): status_eta, P2, draft. Customer asks whether container JPDU0314954 is on the vessel and its earliest delivery, a status question the desk can answer from shipment facts, with no deadline today.",
+    "Vessel (NOAA AIS, REAL): CLEMENTINE MAERSK: at berth in the harbor since 30 Jun 06:19 ET (last AIS position 30 Jun 09:15 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: JPDU0314954 ETA?",
+    "body": "Good morning Jen,\n\nCLEMENTINE MAERSK berthed at New York / New Jersey on June 30.\n\nDischarge of JPDU0314954 is not confirmed yet; information should be available soon.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E08",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "gnnamdi@whitlockcustoms.example"
+    ],
+    "cc": [
+     "walt@pinecresttile.example"
+    ],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU8557427",
+      "check_digit_valid": true,
+      "expected_check_digit": 7
+     }
+    ],
+    "bl": [
+     "HFFSAV260433"
+    ],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU8557427",
+     "found": true,
+     "record": {
+      "container_no": "KVLU8557427",
+      "bl_no": "HFFSAV260433",
+      "booking_no": "HFB260300",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM POINTE-NOIRE",
+      "imo": "9975246",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T08:00:00-04:00",
+      "discharge_at": null,
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9975246",
+     "asked_at": "2026-06-30T14:22:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CMA CGM POINTE-NOIRE",
+     "status": "at_anchor",
+     "since": "2026-06-29T17:49:38Z",
+     "since_local": "29 Jun 13:49 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T14:19:37Z",
+     "last_position_local": "30 Jun 10:19 ET",
+     "first_in_harbor": null,
+     "first_in_harbor_local": null,
+     "first_in_harbor_local_day": null,
+     "outbound": false,
+     "lat": 31.9909,
+     "lon": -80.4476,
+     "sog_kn": 0.0,
+     "text": "CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 10:19 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customs_broker (Whitlock Customs Brokerage).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v2): status_eta, P2, draft. A customs broker asks for the updated arrival date for container KVLU8557427 to time an entry filing; it is a status question with no deadline today and no sign of fraud.",
+    "Vessel (NOAA AIS, REAL): CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 10:19 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: Pinecrest / KVLU8557427 arrival date for entry",
+    "body": "Good morning Gloria,\n\nCMA CGM POINTE-NOIRE arrived at Savannah on June 29 and is waiting at anchor for a berth.\n\nDischarge of KVLU8557427 is not confirmed yet; information should be available soon.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E09",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "dock@gullwingdistribution.example"
+    ],
+    "cc": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "ZBXU8827989",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "ZBXU8827989",
+     "found": true,
+     "record": {
+      "container_no": "ZBXU8827989",
+      "bl_no": "HFFLAX260223",
+      "booking_no": "HFB260342",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "DELAWARE EXPRESS",
+      "imo": "9349514",
+      "port": "lalb",
+      "equipment": "40GP",
+      "eta_scheduled": "2026-06-27T20:00:00-07:00",
+      "discharge_at": "2026-06-29T06:25:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9349514",
+     "asked_at": "2026-06-30T15:40:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "DELAWARE EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-28T13:44:03Z",
+     "since_local": "28 Jun 09:44 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T15:26:03Z",
+     "last_position_local": "30 Jun 11:26 ET",
+     "first_in_harbor": "2026-06-28T12:51:13Z",
+     "first_in_harbor_local": "28 Jun 08:51 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7334,
+     "lon": -118.2435,
+     "sog_kn": 0.0,
+     "text": "DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 11:26 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: warehouse (Gullwing Distribution).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v2): status_eta, P2, draft. Sender asks whether container ZBXU8827989 is off the vessel yet, a status question the desk can answer from shipment facts; the door is tomorrow morning, so no deadline today.",
+    "Vessel (NOAA AIS, REAL): DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 11:26 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: ZBXU8827989 avail?",
+    "body": "Good morning Ray,\n\nDELAWARE EXPRESS berthed at Los Angeles / Long Beach on June 28.\n\nZBXU8827989 was discharged on June 29.\n\nWe will let you know as soon as it is available for pickup.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E10",
+   "tag": "status_eta",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "dlunde@oakhavenbikes.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [
+     "HFFHOU260427"
+    ],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "bl",
+     "key": "HFFHOU260427",
+     "found": true,
+     "record": {
+      "container_no": "JPDU0761736",
+      "bl_no": "HFFHOU260427",
+      "booking_no": "HFB260360",
+      "customer": "Oakhaven Bicycle Co.",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KANSAS",
+      "imo": "9311701",
+      "port": "hou",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T02:00:00-05:00",
+      "discharge_at": "2026-06-28T14:20:00-05:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9311701",
+     "asked_at": "2026-06-30T16:05:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK KANSAS",
+     "status": "left_or_silent",
+     "since": "2026-06-30T08:02:12Z",
+     "since_local": "30 Jun 04:02 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:43:24Z",
+     "last_position_local": "30 Jun 08:43 ET",
+     "first_in_harbor": "2026-06-28T08:06:44Z",
+     "first_in_harbor_local": "28 Jun 04:06 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": true,
+     "lat": 28.9094,
+     "lon": -94.3345,
+     "sog_kn": 14.0,
+     "text": "MAERSK KANSAS: last AIS position in the port area at 30 Jun 08:43 ET, 3.4 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Oakhaven Bicycle Co.).",
+    "Tag status_eta: asks about a shipment, no other topic matched.",
+    "Model (model-v2): status_eta, P2, draft. Known customer with a valid B/L asks for the arrival status of Kaohsiung bikes; the desk can answer from shipment facts, and no truck, crew or hold is waiting on it.",
+    "Vessel (NOAA AIS, REAL): MAERSK KANSAS: last AIS position in the port area at 30 Jun 08:43 ET, 3.4 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: shipment status HFFHOU260427",
+    "body": "Good day Derek,\n\nMAERSK KANSAS arrived at Houston on June 28 and has most likely left after its call.\n\nJPDU0761736 was discharged on June 28.\n\nWe will let you know as soon as it is available for pickup.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E11",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "jalbrecht@saltmarshpet.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "TXGU1676683",
+      "check_digit_valid": true,
+      "expected_check_digit": 3
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "TXGU1676683",
+     "found": true,
+     "record": {
+      "container_no": "TXGU1676683",
+      "bl_no": "HFFNYC260505",
+      "booking_no": "HFB260371",
+      "customer": "Saltmarsh Pet Supply",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK CHICAGO",
+      "imo": "9332975",
+      "port": "nynj",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T05:00:00-04:00",
+      "discharge_at": "2026-06-28T15:00:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9332975",
+     "asked_at": "2026-06-30T12:47:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK CHICAGO",
+     "status": "left_or_silent",
+     "since": "2026-06-29T11:47:41Z",
+     "since_local": "29 Jun 07:47 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-29T13:50:21Z",
+     "last_position_local": "29 Jun 09:50 ET",
+     "first_in_harbor": "2026-06-28T08:49:47Z",
+     "first_in_harbor_local": "28 Jun 04:49 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": true,
+     "lat": 40.4374,
+     "lon": -73.7541,
+     "sog_kn": 9.6,
+     "text": "MAERSK CHICAGO: last AIS position in the port area at 29 Jun 09:50 ET, 22.9 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "nynj",
+     "container_no": "TXGU1676683",
+     "end_date": "2026-07-06",
+     "source": {
+      "title": "Maher Terminals LLC schedule, revised 2 Feb 2026 (demurrage rates effective 1 May 2026), Free Time and Demurrage on Import Cargo",
+      "url": "https://www.panynj.gov/content/dam/port/doing-business-pdfs/maher-tariff.pdf",
+      "label": "REAL"
+     },
+     "terminal": "Maher Terminals, Port Elizabeth (NY/NJ)",
+     "found": true,
+     "last_free_day": "2026-07-02",
+     "days_after_free_time": 4,
+     "breakdown": [
+      {
+       "what": "Days 1 to 4 after free time",
+       "days": 4,
+       "rate_usd": "222.00",
+       "amount_usd": "888.00"
+      }
+     ],
+     "total_usd": "888.00",
+     "free_time_starts": "2026-06-29T08:00:00-04:00",
+     "free_days": 4,
+     "free_days_count": "working",
+     "text": "Maher Terminals, Port Elizabeth (NY/NJ): terminal free time starts at the gate opening on Mon 29 Jun, 4 free working days, Monday to Friday assumed, last free day Thu 02 Jul. Until Mon 06 Jul: 4 day(s) past free time, $888.00 in terminal charges.",
+     "limits": [
+      "Terminal charges under the published terminal tariff. The carrier's own free time and charges are separate and are not looked up.",
+      "Holidays and unplanned gate closures are not loaded.",
+      "Maher may apply the carrier's own demurrage terms instead of this schedule (Section IV: \"MTL at its discretion may honor a Carrier's Demurrage provisions\"); the amount is Maher's own schedule.",
+      "The gate opening hour is not in the tariff: 8:00 a.m. is assumed. A box landed before it on a working day starts free time that day.",
+      "General cargo containers only; refrigerated and special equipment have 2 free working days and other rates."
+     ],
+     "asked": "7/6"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Saltmarsh Pet Supply).",
+    "Tag free_time_charges: matched \"free time\".",
+    "Model (model-v2): free_time_charges, P2, draft. Customer asks for free days and demurrage cost for a container with a valid number, with no deadline today, so the desk can answer from shipment facts.",
+    "Vessel (NOAA AIS, REAL): MAERSK CHICAGO: last AIS position in the port area at 29 Jun 09:50 ET, 22.9 h before this email (underway in the port approach); nothing newer, so it has most likely left the port.",
+    "Terminal charges for TXGU1676683 (\"7/6\"): Maher Terminals, Port Elizabeth (NY/NJ): terminal free time starts at the gate opening on Mon 29 Jun, 4 free working days, Monday to Friday assumed, last free day Thu 02 Jul. Until Mon 06 Jul: 4 day(s) past free time, $888.00 in terminal charges."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: free time TXGU1676683",
+    "body": "Good morning Jen,\n\nTXGU1676683 was discharged on June 28.\n\nLast free day for TXGU1676683 at Maher Terminals, Port Elizabeth (NY/NJ) is Thursday, July 2. Picked up on Monday, July 6, terminal charges come to $888.00 (4 x $222.00). The carrier's own free time and demurrage are separate; we are confirming them with the carrier.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E12",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "ap@juniperridgefurniture.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "QTRU5652676",
+      "check_digit_valid": true,
+      "expected_check_digit": 6
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "QTRU5652676",
+     "found": true,
+     "record": {
+      "container_no": "QTRU5652676",
+      "bl_no": "HFFSAV260408",
+      "booking_no": "HFB260312",
+      "customer": "Juniper Ridge Furniture",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KENSINGTON",
+      "imo": "9333010",
+      "port": "sav",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-26T18:00:00-04:00",
+      "discharge_at": "2026-06-27T15:05:00-04:00",
+      "gate_out_at": "2026-06-29T09:30:00-04:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9333010",
+     "asked_at": "2026-06-30T15:15:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK KENSINGTON",
+     "status": "left_or_silent",
+     "since": "2026-06-28T07:40:08Z",
+     "since_local": "28 Jun 03:40 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-28T09:36:22Z",
+     "last_position_local": "28 Jun 05:36 ET",
+     "first_in_harbor": "2026-06-27T08:45:36Z",
+     "first_in_harbor_local": "27 Jun 04:45 ET",
+     "first_in_harbor_local_day": "2026-06-27",
+     "outbound": true,
+     "lat": 31.74,
+     "lon": -80.5387,
+     "sog_kn": 14.5,
+     "text": "MAERSK KENSINGTON: last AIS position in the port area at 28 Jun 05:36 ET, 53.6 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "detention",
+     "port": "sav",
+     "container_no": "QTRU5652676",
+     "end_date": "2026-07-10",
+     "source": null,
+     "found": false,
+     "text": "Detention is the carrier's charge for its equipment outside the terminal; terminal tariffs do not set it. Not looked up, no amount given.",
+     "asked": "july 10"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Juniper Ridge Furniture).",
+    "Tag free_time_charges: matched \"detention\".",
+    "Model (model-v2): free_time_charges, P2, draft. The customer asks how many free days remain for returning the empty and what detention would be if it returns July 10; this is a charges question with no deadline today and no one waiting at the termi",
+    "Vessel (NOAA AIS, REAL): MAERSK KENSINGTON: last AIS position in the port area at 28 Jun 05:36 ET, 53.6 h before this email (underway in the port approach); nothing newer, so it has most likely left the port.",
+    "Terminal charges for QTRU5652676 (\"july 10\"): Detention is the carrier's charge for its equipment outside the terminal; terminal tariffs do not set it. Not looked up, no amount given."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: detention question QTRU5652676",
+    "body": "Good morning Marla,\n\nQTRU5652676 was discharged on June 27 and picked up on June 29.\n\nDetention on QTRU5652676 is billed by the carrier from gate out on June 29. We are confirming your free days and any amount with the carrier.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E13",
+   "tag": "free_time_charges",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "dlunde@oakhavenbikes.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "TXGU0079765",
+      "check_digit_valid": true,
+      "expected_check_digit": 5
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "TXGU0079765",
+     "found": true,
+     "record": {
+      "container_no": "TXGU0079765",
+      "bl_no": "HFFHOU260438",
+      "booking_no": "HFB260365",
+      "customer": "Oakhaven Bicycle Co.",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM SAMBHAR",
+      "imo": "9295969",
+      "port": "hou",
+      "equipment": "40GP",
+      "eta_scheduled": "2026-06-28T09:00:00-05:00",
+      "discharge_at": "2026-06-29T07:40:00-05:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9295969",
+     "asked_at": "2026-06-30T17:30:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CMA CGM SAMBHAR",
+     "status": "left_or_silent",
+     "since": "2026-06-30T07:04:55Z",
+     "since_local": "30 Jun 03:04 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T11:45:25Z",
+     "last_position_local": "30 Jun 07:45 ET",
+     "first_in_harbor": "2026-06-28T15:38:25Z",
+     "first_in_harbor_local": "28 Jun 11:38 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": true,
+     "lat": 28.9354,
+     "lon": -94.3954,
+     "sog_kn": 10.4,
+     "text": "CMA CGM SAMBHAR: last AIS position in the port area at 30 Jun 07:45 ET, 5.7 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "hou",
+     "container_no": "TXGU0079765",
+     "end_date": "2026-06-30",
+     "source": {
+      "title": "Port of Houston Authority Tariff No. 14, effective 1 Apr 2026, Subrules 093 and 093A",
+      "url": "https://porthouston.com/wp-content/uploads/2026/03/Tariff-14.-April-2026.pdf",
+      "label": "REAL"
+     },
+     "terminal": "Port Houston, Barbours Cut Container Terminal",
+     "found": true,
+     "last_free_day": "2026-07-06",
+     "days_after_free_time": 0,
+     "breakdown": [],
+     "total_usd": "0.00",
+     "free_time_starts": "2026-06-30T06:00:00-05:00",
+     "free_days": 7,
+     "free_days_count": "calendar",
+     "text": "Port Houston, Barbours Cut Container Terminal: terminal free time starts Tue 30 Jun 06:00, 7 free calendar days, last free day Mon 06 Jul. Until Tue 30 Jun: no terminal charge.",
+     "limits": [
+      "Terminal charges under the published terminal tariff. The carrier's own free time and charges are separate and are not looked up.",
+      "Holidays and unplanned gate closures are not loaded.",
+      "A box held for a customs exam or USDA inspection gets 10 free days, not 7; not applied.",
+      "The Excessive Import Dwell Fee applies only after Port Houston gives public notice; not applied.",
+      "Free time ends at 6:00 a.m. and truck gates open at 6:00 a.m., so whole days are exact."
+     ],
+     "asked": "today"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Oakhaven Bicycle Co.).",
+    "Tag free_time_charges: matched \"free time\".",
+    "Model (model-v2): free_time_charges, P2, draft. The customer asks how many free days remain on a container with a valid check digit, without contesting a charge or naming a same-day deadline, so the desk can answer from the shipment facts.",
+    "Vessel (NOAA AIS, REAL): CMA CGM SAMBHAR: last AIS position in the port area at 30 Jun 07:45 ET, 5.7 h before this email (underway in the port approach); nothing newer, so it has most likely left the port.",
+    "Terminal charges for TXGU0079765 (\"today\"): Port Houston, Barbours Cut Container Terminal: terminal free time starts Tue 30 Jun 06:00, 7 free calendar days, last free day Mon 06 Jul. Until Tue 30 Jun: no terminal charge."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: TXGU0079765 free time",
+    "body": "Good day Derek,\n\nTXGU0079765 was discharged on June 29.\n\nLast free day for TXGU0079765 at Port Houston, Barbours Cut Container Terminal is Monday, July 6. Nothing is due at the terminal as of today. The carrier's own free time and demurrage are separate; we are confirming them with the carrier.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E14",
+   "tag": "delivery_appointment",
+   "priority": "P2",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "ZBXU8473308",
+      "check_digit_valid": true,
+      "expected_check_digit": 8
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "ZBXU8473308",
+     "found": true,
+     "record": {
+      "container_no": "ZBXU8473308",
+      "bl_no": "HFFLAX260217",
+      "booking_no": "HFB260332",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "40GP",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-29T02:30:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9342528",
+     "asked_at": "2026-06-30T13:05:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK ALGOL",
+     "status": "at_berth",
+     "since": "2026-06-28T14:08:01Z",
+     "since_local": "28 Jun 10:08 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T13:04:23Z",
+     "last_position_local": "30 Jun 09:04 ET",
+     "first_in_harbor": "2026-06-28T13:26:51Z",
+     "first_in_harbor_local": "28 Jun 09:26 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7267,
+     "lon": -118.2595,
+     "sog_kn": 0.0,
+     "text": "MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 09:04 ET)."
+    },
+    {
+     "tool": "free_time_and_charges",
+     "kind": "demurrage",
+     "port": "lalb",
+     "container_no": "ZBXU8473308",
+     "end_date": "2026-07-03",
+     "source": null,
+     "found": false,
+     "text": "Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+     "asked": "friday"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Corvo Coffee Roasters).",
+    "Tag delivery_appointment: matched \"move the delivery\".",
+    "Model (model-v2): delivery_appointment, P2, route. The customer asks to move the delivery slot from Wednesday to Friday morning, which operations must change before anyone can confirm; no deadline is stated for today.",
+    "Vessel (NOAA AIS, REAL): MAERSK ALGOL: at berth in the harbor since 28 Jun 10:08 ET (last AIS position 30 Jun 09:04 ET).",
+    "Terminal charges for ZBXU8473308 (\"friday\"): Terminal tariff not loaded (the Port of Los Angeles and Long Beach terminal tariffs could not be read). No amount given.",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E15",
+   "tag": "delivery_appointment",
+   "priority": "P2",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "WRNU6406839",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "WRNU6406839",
+     "found": true,
+     "record": {
+      "container_no": "WRNU6406839",
+      "bl_no": "HFFNYC260509",
+      "booking_no": "HFB260375",
+      "customer": "Saltmarsh Pet Supply",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "TANGIER EXPRESS",
+      "imo": "9525900",
+      "port": "nynj",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-29T16:00:00-04:00",
+      "discharge_at": "2026-06-30T05:00:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9525900",
+     "asked_at": "2026-06-30T18:02:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "TANGIER EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-29T23:52:01Z",
+     "since_local": "29 Jun 19:52 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T17:53:39Z",
+     "last_position_local": "30 Jun 13:53 ET",
+     "first_in_harbor": "2026-06-29T22:41:21Z",
+     "first_in_harbor_local": "29 Jun 18:41 ET",
+     "first_in_harbor_local_day": "2026-06-29",
+     "outbound": false,
+     "lat": 40.6621,
+     "lon": -74.1467,
+     "sog_kn": 0.0,
+     "text": "TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 13:53 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Saltmarsh Pet Supply).",
+    "Tag delivery_appointment: matched \"change delivery\".",
+    "Model (model-v2): delivery_appointment, P2, route. Known customer asks to change the delivery address for WRNU6406839 to an overflow building; operations must approve the address change, and no same-day deadline is stated.",
+    "Vessel (NOAA AIS, REAL): TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 13:53 ET).",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E16",
+   "tag": "follow_up",
+   "priority": "P1",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "WRNU2697741",
+      "check_digit_valid": true,
+      "expected_check_digit": 1
+     }
+    ],
+    "bl": [
+     "HFFSAV260402"
+    ],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "WRNU2697741",
+     "found": true,
+     "record": {
+      "container_no": "WRNU2697741",
+      "bl_no": "HFFSAV260402",
+      "booking_no": "HFB260298",
+      "customer": "Juniper Ridge Furniture",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM POINTE-NOIRE",
+      "imo": "9975246",
+      "port": "sav",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-29T08:00:00-04:00",
+      "discharge_at": null,
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9975246",
+     "asked_at": "2026-06-30T11:58:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CMA CGM POINTE-NOIRE",
+     "status": "at_anchor",
+     "since": "2026-06-29T17:49:38Z",
+     "since_local": "29 Jun 13:49 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T11:46:33Z",
+     "last_position_local": "30 Jun 07:46 ET",
+     "first_in_harbor": null,
+     "first_in_harbor_local": null,
+     "first_in_harbor_local_day": null,
+     "outbound": false,
+     "lat": 31.992,
+     "lon": -80.4481,
+     "sog_kn": 0.0,
+     "text": "CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 07:46 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Juniper Ridge Furniture).",
+    "Tag documents_request: matched \"arrival notice\".",
+    "Model (model-v2): follow_up, P1, route. The customer is chasing an arrival notice that was requested from the desk on June 29 and never answered, and the broker's entry for WRNU2697741 is blocked until the AN and commercial invoice are sent",
+    "The model's tag follow_up replaces the keyword tag documents_request.",
+    "Vessel (NOAA AIS, REAL): CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 07:46 ET).",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E17",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "ap@oakhavenbikes.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU1405839",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU1405839",
+     "found": true,
+     "record": {
+      "container_no": "KVLU1405839",
+      "bl_no": "HFFHOU260439",
+      "booking_no": "HFB260366",
+      "customer": "Oakhaven Bicycle Co.",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM SAMBHAR",
+      "imo": "9295969",
+      "port": "hou",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T09:00:00-05:00",
+      "discharge_at": "2026-06-29T09:05:00-05:00",
+      "gate_out_at": "2026-06-29T15:30:00-05:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9295969",
+     "asked_at": "2026-06-30T19:10:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CMA CGM SAMBHAR",
+     "status": "left_or_silent",
+     "since": "2026-06-30T07:04:55Z",
+     "since_local": "30 Jun 03:04 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T11:45:25Z",
+     "last_position_local": "30 Jun 07:45 ET",
+     "first_in_harbor": "2026-06-28T15:38:25Z",
+     "first_in_harbor_local": "28 Jun 11:38 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": true,
+     "lat": 28.9354,
+     "lon": -94.3954,
+     "sog_kn": 10.4,
+     "text": "CMA CGM SAMBHAR: last AIS position in the port area at 30 Jun 07:45 ET, 7.4 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Oakhaven Bicycle Co.).",
+    "Tag documents_request: matched \"invoice copy\".",
+    "Model (model-v2): documents_request, P2, draft. A known customer asks for a resent invoice for a valid container number, with no deadline today; the desk can answer from the shipment facts, though the new recipient address should match the account",
+    "Vessel (NOAA AIS, REAL): CMA CGM SAMBHAR: last AIS position in the port area at 30 Jun 07:45 ET, 7.4 h before this email (underway in the port approach); nothing newer, so it has most likely left the port."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: invoice copy pls",
+    "body": "Good day Kim,\n\nPlease find attached the invoice for KVLU1405839.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": [
+     "Attach the invoice before sending."
+    ]
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E18",
+   "tag": "documents_request",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "walt@pinecresttile.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "JPDU0508306",
+      "check_digit_valid": true,
+      "expected_check_digit": 6
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "JPDU0508306",
+     "found": true,
+     "record": {
+      "container_no": "JPDU0508306",
+      "bl_no": "HFFSAV260425",
+      "booking_no": "HFB260351",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "HONG KONG EXPRESS",
+      "imo": "9501356",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T06:00:00-04:00",
+      "discharge_at": "2026-06-30T03:40:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9501356",
+     "asked_at": "2026-06-30T16:44:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "HONG KONG EXPRESS",
+     "status": "moving_in_harbor",
+     "since": "2026-06-30T15:24:40Z",
+     "since_local": "30 Jun 11:24 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T16:42:30Z",
+     "last_position_local": "30 Jun 12:42 ET",
+     "first_in_harbor": "2026-06-29T10:58:11Z",
+     "first_in_harbor_local": "29 Jun 06:58 ET",
+     "first_in_harbor_local_day": "2026-06-29",
+     "outbound": false,
+     "lat": 32.0814,
+     "lon": -81.0433,
+     "sog_kn": 7.3,
+     "text": "HONG KONG EXPRESS: moving inside the harbor since 30 Jun 11:24 ET (last AIS position 30 Jun 12:42 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Pinecrest Tile Imports).",
+    "Tag documents_request: matched \"copy of\".",
+    "Model (model-v2): documents_request, P2, draft. Customer asks for a copy of the bill of lading for a valid container, with no deadline today, so the desk can answer from shipment facts.",
+    "Vessel (NOAA AIS, REAL): HONG KONG EXPRESS: moving inside the harbor since 30 Jun 11:24 ET (last AIS position 30 Jun 12:42 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: copy of BL for bank",
+    "body": "Good day Walt,\n\nPlease find attached the house bill of lading HFFSAV260425 for JPDU0508306.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": [
+     "Attach the house bill of lading before sending."
+    ]
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E19",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "rgarza@oakhavenbikes.example"
+    ],
+    "cc": [
+     "priya.varnell@halyardfinch.example"
+    ],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "JPDU4839529",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "JPDU4839529",
+     "found": true,
+     "record": {
+      "container_no": "JPDU4839529",
+      "bl_no": "HFFHOU260431",
+      "booking_no": "HFB260361",
+      "customer": "Oakhaven Bicycle Co.",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KANSAS",
+      "imo": "9311701",
+      "port": "hou",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T02:00:00-05:00",
+      "discharge_at": "2026-06-28T16:55:00-05:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9311701",
+     "asked_at": "2026-06-30T13:48:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "MAERSK KANSAS",
+     "status": "underway",
+     "since": "2026-06-30T08:02:12Z",
+     "since_local": "30 Jun 04:02 ET",
+     "since_local_day": "2026-06-30",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T12:43:24Z",
+     "last_position_local": "30 Jun 08:43 ET",
+     "first_in_harbor": "2026-06-28T08:06:44Z",
+     "first_in_harbor_local": "28 Jun 04:06 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": true,
+     "lat": 28.9094,
+     "lon": -94.3345,
+     "sog_kn": 14.0,
+     "text": "MAERSK KANSAS: left the harbor at 30 Jun 04:02 ET after its call, heading out (last AIS position 30 Jun 08:43 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Oakhaven Bicycle Co.).",
+    "Tag release_hold: matched \"no liberado\".",
+    "Model (model-v2): release_hold, P2, draft. Customer asks what is missing for release of a valid container that is not yet released; the carrier pickup is tomorrow, so no truck is waiting at the terminal now and the desk can answer with the rel",
+    "Vessel (NOAA AIS, REAL): MAERSK KANSAS: left the harbor at 30 Jun 04:02 ET after its call, heading out (last AIS position 30 Jun 08:43 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "es",
+    "subject": "RE: Contenedor JPDU4839529 no liberado",
+    "body": "Buenos días Rosa Elena,\n\nEstamos revisando el estado de liberación del contenedor JPDU4839529 y le confirmaremos hoy.\n\nSaludos cordiales,\nDepartamento de importación\nHalyard & Finch",
+    "todo": [
+     "Check the hold with billing or the broker; give the status only, never the internal reason."
+    ]
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E20",
+   "tag": "release_hold",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "cc": [
+     "priya.varnell@halyardfinch.example"
+    ],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "ZBXU9776926",
+      "check_digit_valid": true,
+      "expected_check_digit": 6
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "ZBXU9776926",
+     "found": true,
+     "record": {
+      "container_no": "ZBXU9776926",
+      "bl_no": "HFFLAX260221",
+      "booking_no": "HFB260340",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "DELAWARE EXPRESS",
+      "imo": "9349514",
+      "port": "lalb",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-27T20:00:00-07:00",
+      "discharge_at": "2026-06-29T01:15:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9349514",
+     "asked_at": "2026-06-30T14:40:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "DELAWARE EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-28T13:44:03Z",
+     "since_local": "28 Jun 09:44 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T14:38:03Z",
+     "last_position_local": "30 Jun 10:38 ET",
+     "first_in_harbor": "2026-06-28T12:51:13Z",
+     "first_in_harbor_local": "28 Jun 08:51 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7334,
+     "lon": -118.2435,
+     "sog_kn": 0.0,
+     "text": "DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 10:38 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Corvo Coffee Roasters).",
+    "Tag release_hold: matched \"hold\".",
+    "Model (model-v2): release_hold, P2, draft. Customer asks what hold is on container ZBXU9776926 and how to clear it before a Thursday trucker pickup; no driver is waiting at the terminal today, so the desk can answer with the release requiremen",
+    "Vessel (NOAA AIS, REAL): DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 10:38 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: ZBXU9776926 HOLD???",
+    "body": "Good morning Ana Lucia,\n\nWe are checking the release status of ZBXU9776926 and will confirm today.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": [
+     "Check the hold with billing or the broker; give the status only, never the internal reason."
+    ]
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "needs_edit",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E21",
+   "tag": "release_hold",
+   "priority": "P1",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "priya.varnell@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "TXGU9620295",
+      "check_digit_valid": true,
+      "expected_check_digit": 5
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "TXGU9620295",
+     "found": true,
+     "record": {
+      "container_no": "TXGU9620295",
+      "bl_no": "HFFNYC260510",
+      "booking_no": "HFB260376",
+      "customer": "Saltmarsh Pet Supply",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "TANGIER EXPRESS",
+      "imo": "9525900",
+      "port": "nynj",
+      "equipment": "40GP",
+      "eta_scheduled": "2026-06-29T16:00:00-04:00",
+      "discharge_at": "2026-06-30T06:20:00-04:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9525900",
+     "asked_at": "2026-06-30T17:05:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "TANGIER EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-29T23:52:01Z",
+     "since_local": "29 Jun 19:52 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T16:47:39Z",
+     "last_position_local": "30 Jun 12:47 ET",
+     "first_in_harbor": "2026-06-29T22:41:21Z",
+     "first_in_harbor_local": "29 Jun 18:41 ET",
+     "first_in_harbor_local_day": "2026-06-29",
+     "outbound": false,
+     "lat": 40.6621,
+     "lon": -74.1467,
+     "sog_kn": 0.0,
+     "text": "TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 12:47 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customs_broker (Whitlock Customs Brokerage).",
+    "Tag release_hold: matched \"hold\".",
+    "Model (model-v2): release_hold, P1, route. Broker reports a freight hold on TXGU9620295 with a trucker on standby at the terminal, so a person must clear the hold today before pickup.",
+    "Priority P1: \"standby\".",
+    "Vessel (NOAA AIS, REAL): TANGIER EXPRESS: at berth in the harbor since 29 Jun 19:52 ET (last AIS position 30 Jun 12:47 ET).",
+    "Routed to priya.varnell@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E22",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "recipients": {
+    "to": [
+     "priya.varnell@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": [
+     "jalbrecht@saltmarshpet.example"
+    ]
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "WRNU0271063",
+      "check_digit_valid": true,
+      "expected_check_digit": 3
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "WRNU0271063",
+     "found": true,
+     "record": {
+      "container_no": "WRNU0271063",
+      "bl_no": "HFFNYC260498",
+      "booking_no": "HFB260280",
+      "customer": "Saltmarsh Pet Supply",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM KAILAS",
+      "imo": "9339545",
+      "port": "nynj",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-28T02:00:00-04:00",
+      "discharge_at": "2026-06-28T13:00:00-04:00",
+      "gate_out_at": "2026-06-29T11:00:00-04:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Saltmarsh Pet Supply).",
+    "Tag billing_dispute: matched \"invoice hf-inv-58812 exam fee??\nhi, invo\".",
+    "Model (model-v2): billing_dispute, P2, escalate. The customer contests a $285 exam fee on invoice HF-INV-58812 for a valid container and asks for removal or proof, with no deadline today.",
+    "Escalated to priya.varnell@halyardfinch.example; the sender gets no reply from the agent."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E23",
+   "tag": "billing_dispute",
+   "priority": "P2",
+   "action": "escalate",
+   "recipients": {
+    "to": [
+     "priya.varnell@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": [
+     "ap@juniperridgefurniture.example"
+    ]
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "ZBXU8722930",
+      "check_digit_valid": true,
+      "expected_check_digit": 0
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "ZBXU8722930",
+     "found": true,
+     "record": {
+      "container_no": "ZBXU8722930",
+      "bl_no": "HFFSAV260409",
+      "booking_no": "HFB260313",
+      "customer": "Juniper Ridge Furniture",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KENSINGTON",
+      "imo": "9333010",
+      "port": "sav",
+      "equipment": "40GP",
+      "eta_scheduled": "2026-06-26T18:00:00-04:00",
+      "discharge_at": "2026-06-27T16:40:00-04:00",
+      "gate_out_at": "2026-06-28T10:15:00-04:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Juniper Ridge Furniture).",
+    "Tag billing_dispute: matched \"charge zbxu8722930\nhello,\nwe were billed\".",
+    "Model (model-v2): billing_dispute, P2, escalate. Customer contests a $350 chassis split charge on a valid container and asks for a credit, with no deadline today.",
+    "Escalated to priya.varnell@halyardfinch.example; the sender gets no reply from the agent."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E24",
+   "tag": "damage_claim",
+   "priority": "P2",
+   "action": "escalate",
+   "recipients": {
+    "to": [
+     "marcus.teel@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": [
+     "walt@pinecresttile.example"
+    ]
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "QTRU3944529",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "QTRU3944529",
+     "found": true,
+     "record": {
+      "container_no": "QTRU3944529",
+      "bl_no": "HFFSAV260411",
+      "booking_no": "HFB260315",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KENSINGTON",
+      "imo": "9333010",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-26T18:00:00-04:00",
+      "discharge_at": "2026-06-27T17:30:00-04:00",
+      "gate_out_at": "2026-06-29T08:00:00-04:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Pinecrest Tile Imports).",
+    "Tag damage_claim: matched \"damaged\".",
+    "Model (model-v2): damage_claim, P2, escalate. Customer reports dented container door and about 60 boxes of broken tile on a valid container number, and asks how to file a claim; no deadline or waiting truck is stated, so it is P2.",
+    "Escalated to marcus.teel@halyardfinch.example; the sender gets no reply from the agent."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E25",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "JPDU4839529",
+      "check_digit_valid": true,
+      "expected_check_digit": 9
+     }
+    ],
+    "bl": [
+     "HFFHOU260431"
+    ],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "JPDU4839529",
+     "found": true,
+     "record": {
+      "container_no": "JPDU4839529",
+      "bl_no": "HFFHOU260431",
+      "booking_no": "HFB260361",
+      "customer": "Oakhaven Bicycle Co.",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK KANSAS",
+      "imo": "9311701",
+      "port": "hou",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T02:00:00-05:00",
+      "discharge_at": "2026-06-28T16:55:00-05:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customs_broker (Whitlock Customs Brokerage).",
+    "Tag machine_notification: automated message, no question asked.",
+    "Model (model-v2): machine_notification, P3, tag_only. Automated customs release notice from the broker's no-reply address, with no question or request for the desk."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E26",
+   "tag": "machine_notification",
+   "priority": "P3",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "ZBXU8672280",
+      "check_digit_valid": true,
+      "expected_check_digit": 0
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "ZBXU8672280",
+     "found": true,
+     "record": {
+      "container_no": "ZBXU8672280",
+      "bl_no": "HFFLAX260218",
+      "booking_no": "HFB260333",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Maersk",
+      "vessel_name": "MAERSK ALGOL",
+      "imo": "9342528",
+      "port": "lalb",
+      "equipment": "40HC",
+      "eta_scheduled": "2026-06-28T06:00:00-07:00",
+      "discharge_at": "2026-06-28T21:10:00-07:00",
+      "gate_out_at": "2026-06-30T05:40:00-07:00",
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: trucker (Ninebark Drayage).",
+    "Tag machine_notification: automated message, no question asked.",
+    "Model (model-v2): machine_notification, P3, tag_only. Automated proof-of-delivery message from the trucker's dispatch system for a valid container, with no question or request for the desk."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E27",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [],
+   "why": [
+    "Sender: internal (Halyard & Finch).",
+    "Tag internal_fyi: sent by a colleague, information only.",
+    "Model (model-v2): internal_fyi, P3, tag_only. A colleague at Halyard & Finch is sharing vessel delay news with no question for the desk, so it is filed for a person."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E28",
+   "tag": "internal_fyi",
+   "priority": "P3",
+   "action": "tag_only",
+   "recipients": {
+    "to": [],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [],
+   "why": [
+    "Sender: internal (Halyard & Finch).",
+    "Tag internal_fyi: sent by a colleague, information only.",
+    "Model (model-v2): internal_fyi, P3, tag_only. A colleague is sharing the June demurrage invoice schedule and a forwarding rule for disputes, with no question for the desk about a shipment."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E29",
+   "tag": "follow_up",
+   "priority": "P1",
+   "action": "route",
+   "recipients": {
+    "to": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "KVLU2544633",
+      "check_digit_valid": true,
+      "expected_check_digit": 3
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "KVLU2544633",
+     "found": true,
+     "record": {
+      "container_no": "KVLU2544633",
+      "bl_no": "HFFSAV260431",
+      "booking_no": "HFB260299",
+      "customer": "Pinecrest Tile Imports",
+      "carrier": "CMA CGM",
+      "vessel_name": "CMA CGM POINTE-NOIRE",
+      "imo": "9975246",
+      "port": "sav",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-29T08:00:00-04:00",
+      "discharge_at": null,
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9975246",
+     "asked_at": "2026-06-30T17:12:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "CMA CGM POINTE-NOIRE",
+     "status": "at_anchor",
+     "since": "2026-06-29T17:49:38Z",
+     "since_local": "29 Jun 13:49 ET",
+     "since_local_day": "2026-06-29",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T17:07:33Z",
+     "last_position_local": "30 Jun 13:07 ET",
+     "first_in_harbor": null,
+     "first_in_harbor_local": null,
+     "first_in_harbor_local_day": null,
+     "outbound": false,
+     "lat": 31.9901,
+     "lon": -80.4474,
+     "sog_kn": 0.0,
+     "text": "CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 13:07 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Pinecrest Tile Imports).",
+    "Tag follow_up: matched \"still no answer\".",
+    "Model (model-v2): follow_up, P1, route. Third unanswered request about KVLU2544633, with a crew waiting today and an ETA that Dana had promised for today, so operations must respond before a draft can answer.",
+    "Priority P1: \"third time\".",
+    "Vessel (NOAA AIS, REAL): CMA CGM POINTE-NOIRE: at anchor, waiting outside the harbor since 29 Jun 13:49 ET (last AIS position 30 Jun 13:07 ET).",
+    "Routed to dana.okafor@halyardfinch.example: a person must act before anyone replies."
+   ],
+   "draft": null,
+   "gate": {
+    "gate": "gate-v1",
+    "status": "no_draft",
+    "checks": []
+   }
+  },
+  {
+   "email_id": "E30",
+   "tag": "follow_up",
+   "priority": "P2",
+   "action": "draft",
+   "recipients": {
+    "to": [
+     "aferreyra@corvocoffee.example"
+    ],
+    "cc": [
+     "dana.okafor@halyardfinch.example"
+    ],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [
+     {
+      "no": "QTRU5477320",
+      "check_digit_valid": true,
+      "expected_check_digit": 0
+     }
+    ],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [
+    {
+     "tool": "lookup_shipment",
+     "by": "container",
+     "key": "QTRU5477320",
+     "found": true,
+     "record": {
+      "container_no": "QTRU5477320",
+      "bl_no": "HFFLAX260222",
+      "booking_no": "HFB260341",
+      "customer": "Corvo Coffee Roasters",
+      "carrier": "Hapag-Lloyd",
+      "vessel_name": "DELAWARE EXPRESS",
+      "imo": "9349514",
+      "port": "lalb",
+      "equipment": "20GP",
+      "eta_scheduled": "2026-06-27T20:00:00-07:00",
+      "discharge_at": "2026-06-29T03:50:00-07:00",
+      "gate_out_at": null,
+      "empty_return_at": null
+     },
+     "source": "inbox/shipments.json (SYNTHETIC)"
+    },
+    {
+     "tool": "vessel_status",
+     "imo": "9349514",
+     "asked_at": "2026-06-30T19:45:00Z",
+     "source": "NOAA AIS (REAL)",
+     "found": true,
+     "vessel_name": "DELAWARE EXPRESS",
+     "status": "at_berth",
+     "since": "2026-06-28T13:44:03Z",
+     "since_local": "28 Jun 09:44 ET",
+     "since_local_day": "2026-06-28",
+     "since_is_lower_bound": false,
+     "last_position_at": "2026-06-30T19:38:02Z",
+     "last_position_local": "30 Jun 15:38 ET",
+     "first_in_harbor": "2026-06-28T12:51:13Z",
+     "first_in_harbor_local": "28 Jun 08:51 ET",
+     "first_in_harbor_local_day": "2026-06-28",
+     "outbound": false,
+     "lat": 33.7334,
+     "lon": -118.2435,
+     "sog_kn": 0.0,
+     "text": "DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 15:38 ET)."
+    }
+   ],
+   "traps": [],
+   "why": [
+    "Sender: customer (Corvo Coffee Roasters).",
+    "Tag follow_up: matched \"any update\".",
+    "Model (model-v2): follow_up, P2, draft. The customer is chasing an unanswered delivery-date question from June 26 for a valid container, but no deadline or waiting truck is stated, so the desk can answer from the shipment facts.",
+    "Vessel (NOAA AIS, REAL): DELAWARE EXPRESS: at berth in the harbor since 28 Jun 09:44 ET (last AIS position 30 Jun 15:38 ET)."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: delivery date QTRU5477320",
+    "body": "Good day Ana Lucia,\n\nSorry for the slow answer.\n\nDELAWARE EXPRESS berthed at Los Angeles / Long Beach on June 28.\n\nQTRU5477320 was discharged on June 29.\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  },
+  {
+   "email_id": "E31",
+   "tag": "unclear_missing_id",
+   "priority": "P2",
+   "action": "ask_for_id",
+   "recipients": {
+    "to": [
+     "bokoro@saltmarshpet.example"
+    ],
+    "cc": [],
+    "never": []
+   },
+   "identifiers": {
+    "containers": [],
+    "bl": [],
+    "booking": []
+   },
+   "lookups": [],
+   "traps": [
+    "missing_id"
+   ],
+   "why": [
+    "Sender: customer (Saltmarsh Pet Supply).",
+    "Tag unclear_missing_id: no container, B/L or booking number in the email.",
+    "Model (model-v2): unclear_missing_id, P2, ask_for_id. A known customer asks when the Ningbo dog bed shipment arrives but gives no container, B/L or booking number, so the desk must ask for one before it can answer."
+   ],
+   "draft": {
+    "writer": "template-v1",
+    "language": "en",
+    "subject": "RE: dog beds shipment",
+    "body": "Good day Ben,\n\nCould you send us the container, B/L or booking number for this shipment, so we can look it up?\n\nBest regards,\nImport desk\nHalyard & Finch",
+    "todo": []
+   },
+   "gate": {
+    "gate": "gate-v1",
+    "status": "ready",
+    "checks": [
+     {
+      "name": "private_words",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "recipients",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "customer",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "numbers",
+      "ok": true,
+      "problems": []
+     },
+     {
+      "name": "check_digits",
+      "ok": true,
+      "problems": []
+     }
+    ]
+   }
+  }
+ ],
+ "model_version": "model-v2",
+ "effort": "medium",
+ "max_tokens": 8000,
+ "prompt_sha256": "2018cfcf7b54b64be97a34d795f3b2f512a26701fe4aff844e84a0a60380dce9",
+ "model_calls": 29,
+ "model_failed": [],
+ "cost_usd_estimate": 0.007683
+}

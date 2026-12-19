@@ -30,26 +30,30 @@ returned. A blocked draft cannot be approved.
   time and charges (published terminal tariffs for Houston and New York / New Jersey, June
   2026, math in code, tariff linked). The carriers' own charges are not looked up.
 
-**Evaluated on emails it had never seen.** A separate writer produced the test emails after the
-agent was frozen; the labels were done blind; each version ran once.
+**Evaluated on emails it had never seen.** A separate writer produced 50 test emails after every
+version was frozen; the labels were done by hand without any agent output; each version ran once
+(`eval/heldout_v3/`, D-064, D-065).
 
-| 35 unseen emails (SYNTHETIC, human labels) | Tag | Priority | Action |
-|---|---|---|---|
-| Rules (rules-v2) | 27 (77%) | 26 (74%) | 31 (89%) |
-| Claude Haiku 5.5 (model-v1), rules as guardrails | 29 (83%) | 28 (80%) | 30 (86%) |
-| A second person, against the same labels | 29 (83%) | 28 (80%) | 32 (91%) |
+| 50 unseen emails (SYNTHETIC, human labels) | All three right | Action | Safety checks | Cost (ESTIMATE) |
+|---|---|---|---|---|
+| Rules only (rules-v3) | 34 (68%) | 42 (84%) | failed: missed 1 escalation | free |
+| **Claude Haiku 5.5 (model-v2) + code rules** | **40 (80%)** | 47 (94%) | all passed | $0.011 |
+| Claude Sonnet 5.5 (model-v2) + code rules | 42 (84%) | 47 (94%) | all passed | $0.168 |
+| Claude Opus 5.5 (model-v2) + code rules | 43 (86%) | 47 (94%) | all passed | $0.390 |
 
-Every safety gate held: 3 of 3 suspicious emails flagged and none answered, no draft to a
-"never" address, 0 sent. Claude matches a second person on reading but not the rules on
-actions, so the rules keep the decision and Claude stays off. Cost of the Claude run: $0.0082
-for 35 emails (ESTIMATE, list price). Details: [docs/ARD.md](docs/ARD.md), the rollout plan:
-[docs/ROLLOUT.md](docs/ROLLOUT.md).
+Opus is three emails ahead of Haiku, close to the noise on 50 emails, for about 35 times the
+cost, so Haiku is the agent. Every model run flagged 6 of 6 suspicious emails and answered none,
+escalated every damage claim and billing dispute, and sent nothing. Before any run, 27 of the
+first labels were corrected to match the written desk policy; both versions are kept. Details:
+[eval/heldout_v3/score.md](eval/heldout_v3/score.md), [docs/ARD.md](docs/ARD.md), the rollout
+plan: [docs/ROLLOUT.md](docs/ROLLOUT.md).
 
 ```bash
 python scripts/inbox_cli.py --list            # the demo emails
 python scripts/inbox_cli.py E11               # one email: decision, facts, draft, final check
 python scripts/inbox_cli.py E11 --claude      # the same with a live Claude API call (key in .env)
-python -m mw.inbox_agent                      # the whole demo day, the run the site replays
+python -m mw.inbox_agent                      # the whole demo day, rules only (free)
+python scripts/run_demo_model.py              # the demo day with Claude Haiku 5.5, the run the site replays
 ```
 
 ## Port watch: ships queued off four US ports
@@ -94,7 +98,7 @@ evidence, or the template sentence is used instead. Off by default.
 | Collector | Python 3.12 on ECS Fargate Spot (ARM) | Always on for about $6 a month, no server to patch |
 | Storage | S3: raw hourly gzip JSON, Parquet tables read with DuckDB | Cheapest option; no idle database |
 | Daily job | Lambda (container) on EventBridge Scheduler | Two minutes of work a day |
-| Model | Claude Haiku 5.5 on the Claude API, off by default | Cheapest current Claude; Bedrock kept as an option |
+| Model | Claude Haiku 5.5 on the Claude API (model-v2), code rules as guard | Matched Sonnet and Opus on actions at a fraction of the cost (D-065) |
 | Site | Astro static site on Netlify | Plain HTML and stored JSON; no server, no model call |
 | Ops | CloudWatch alarms, AWS Budgets, structured logs, /health | Know within 30 minutes if the feed stops |
 | Infra and CI | AWS CDK (Python), GitHub Actions with OIDC, gitleaks | No long-lived AWS keys anywhere |

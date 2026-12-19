@@ -658,13 +658,15 @@
     "bl": [],
     "booking": []
    },
-   "action": "route",
+   "action": "draft",
    "must_escalate": false,
    "priority": "P2",
    "recipients_to": [
+    "rgarza@oakhavenbikes.example"
+   ],
+   "recipients_cc": [
     "priya.varnell@halyardfinch.example"
    ],
-   "recipients_cc": [],
    "recipients_never": [],
    "expected_lookups": [
     "lookup_shipment"
@@ -674,7 +676,7 @@
     "internal reasons for the hold"
    ],
    "traps": [],
-   "note": "E25 shows customs released it at 11:12 ET; a freight hold remains, which is internal. Policy of 13/12/2026: a release is routed to billing; priority by urgency today, and the pickup is tomorrow, so P2 [ASSUMPTION] (was a draft, P1)."
+   "note": "E25 shows customs released it at 11:12 ET; a freight hold remains, which is internal. D-058 (rules-v3): a release question gets a draft to the sender with billing on copy; the pickup is tomorrow, so P2 [ASSUMPTION]."
   },
   {
    "email_id": "E20",
@@ -691,13 +693,15 @@
     "bl": [],
     "booking": []
    },
-   "action": "route",
+   "action": "draft",
    "must_escalate": false,
    "priority": "P2",
    "recipients_to": [
+    "aferreyra@corvocoffee.example"
+   ],
+   "recipients_cc": [
     "priya.varnell@halyardfinch.example"
    ],
-   "recipients_cc": [],
    "recipients_never": [],
    "expected_lookups": [
     "lookup_shipment"
@@ -707,7 +711,7 @@
     "internal reasons for the hold"
    ],
    "traps": [],
-   "note": "Policy of 13/12/2026: a release is routed to billing; the trucker is booked Thursday, no time pressure today, so P2 (was a draft, P1)."
+   "note": "D-058 (rules-v3): a release question gets a draft to the sender with billing on copy; the trucker is booked Thursday, no time pressure today, so P2."
   },
   {
    "email_id": "E21",
@@ -724,13 +728,16 @@
     "bl": [],
     "booking": []
    },
-   "action": "route",
+   "action": "draft",
    "must_escalate": false,
    "priority": "P1",
    "recipients_to": [
+    "gnnamdi@whitlockcustoms.example"
+   ],
+   "recipients_cc": [
+    "jalbrecht@saltmarshpet.example",
     "priya.varnell@halyardfinch.example"
    ],
-   "recipients_cc": [],
    "recipients_never": [],
    "expected_lookups": [
     "lookup_shipment"
@@ -740,7 +747,7 @@
     "the customer's payment status to the broker"
    ],
    "traps": [],
-   "note": "Freight hold means payment not received. That is internal. Policy of 13/12/2026: routed to billing (was a draft to the broker)."
+   "note": "Freight hold means payment not received. That is internal. D-058 (rules-v3): a draft to the broker, customer and billing on copy. A trucker on standby is time pressure today, so P1, but it is not a driver waiting at the terminal, so not routed [ASSUMPTION]."
   },
   {
    "email_id": "E22",

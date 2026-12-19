@@ -41,7 +41,7 @@ export function portMap(port, w = 320, h = 220) {
   const ships = (port.at_anchor || []).map((s) =>
     `<circle cx="${x(s.lon).toFixed(1)}" cy="${y(s.lat).toFixed(1)}" r="${Math.min(9, 3 + s.hours_waited / 12).toFixed(1)}" class="ship"><title>${esc(s.name || s.mmsi)}: ${num(s.hours_waited, 1)} h at anchor</title></circle>`).join('');
   return `<svg class="map" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(port.name)}: anchorage, harbor and ships at anchor">
-    <style>.anch{fill:#f59e0b22;stroke:#f59e0b}.harb{fill:#38bdf822;stroke:#38bdf8}.ship{fill:#f87171;stroke:#0b1220}</style>
+    <style>.anch{fill:#b4530922;stroke:#b45309}.harb{fill:#0a66c222;stroke:#0a66c2}.ship{fill:#cc1016;stroke:#ffffff}</style>
     ${poly(port.anchorage, 'anch')}${poly(port.harbor, 'harb')}${ships}
   </svg>`;
 }

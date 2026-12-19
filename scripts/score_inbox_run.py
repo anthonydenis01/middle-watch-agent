@@ -1,10 +1,12 @@
 """Score an inbox agent run against the answer key (SYNTHETIC demo set).
 
 This is the grader, not the agent: it is the only code that reads eval/inbox_answer_key.json.
-Run:  python scripts/score_inbox_run.py
+Run:  python scripts/score_inbox_run.py                         the rules run
+      python scripts/score_inbox_run.py --run R --out O          another run (model-v2 demo)
 Writes runs/2026-06-30_inbox_score.json (the page's accuracy strip reads it).
 """
 
+import argparse
 import json
 from pathlib import Path
 
@@ -14,8 +16,12 @@ KEY = ROOT / "eval" / "inbox_answer_key.json"
 OUT = ROOT / "runs" / "2026-06-30_inbox_score.json"
 
 
-def main() -> int:
-    run = json.loads(RUN.read_text(encoding="utf-8"))
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", type=Path, default=RUN)
+    ap.add_argument("--out", type=Path, default=OUT)
+    a = ap.parse_args(argv)
+    run = json.loads(a.run.read_text(encoding="utf-8"))
     key = {a["email_id"]: a for a in json.loads(KEY.read_text(encoding="utf-8"))["answers"]}
     res = {r["email_id"]: r for r in run["results"]}
     assert set(res) == set(key), "run and key cover different emails"
@@ -65,7 +71,7 @@ def main() -> int:
             if a != k
         ],
     }
-    OUT.write_text(json.dumps(score, indent=1) + "\n", encoding="utf-8")
+    a.out.write_text(json.dumps(score, indent=1) + "\n", encoding="utf-8")
     print(f"Score of {run['agent']} on the SYNTHETIC demo set (not a held-out test):")
     for f in (
         "tag",

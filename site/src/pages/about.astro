@@ -1,18 +1,43 @@
 ---
 import Base from '../layouts/Base.astro';
+const gh = 'https://github.com/anthonydenis01/middle-watch-agent';
 ---
 <Base title="About" page="about">
   <h1>About</h1>
-  <p>Middle Watch was built by Anthony Denis, who works on an ocean import desk. It asks two questions from public
-    data and synthetic mail: can an agent take the routine part of a shared import inbox without ever sending a wrong
-    answer, and which ships heading for US ports are stuck at anchor, and why.</p>
-  <p>It is open source, built and evaluated, not deployed. The inbox demo replays a stored run on SYNTHETIC emails
-    with REAL ship positions (NOAA AIS) and REAL terminal tariffs. The port watch replays NOAA MarineCadastre AIS
-    history; a live collector is built but has not run. No page on this site calls an AI model, and no employer data
-    is used anywhere.</p>
-  <p>An earlier version, built on a synthetic benchmark, is preserved as v1 in the same repository.</p>
+  <p class="lead">Middle Watch was built by Anthony Denis, who works on an ocean import desk at one of the largest global
+    container carriers. The question: can an AI agent take the routine part of a shared import inbox without ever
+    sending a wrong answer?</p>
+  <p>No employer data is used anywhere. The emails are SYNTHETIC; the ship positions (NOAA AIS) and terminal tariffs
+    are REAL and public.</p>
+
+  <h2>How it's built</h2>
   <ul>
-    <li><a href="https://github.com/anthonydenis01/middle-watch-agent">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/anthonydenis1">linkedin.com/in/anthonydenis1</a></li>
+    <li><b>AI understands, code calculates, a person sends.</b> Claude Haiku 5.5 proposes a topic, an urgency and an
+      action. Code computes every amount, date and check digit, and has the final say on recipients and safety.</li>
+    <li><b>Safety first, in code.</b> Lookalike domains, bank changes, prompt injection and login links are filed for a
+      person, never answered and never shown to the model.</li>
+    <li><b>Drafts from facts.</b> Replies come from templates over the looked up facts, never from the model, and a
+      final check rereads each one before a person sees it.</li>
+    <li><b>No way to send.</b> There is no send code; a test follows every module the agent imports to prove it.</li>
+    <li><b>A hard money cap.</b> Every model call is checked against a $5 cap before it is made. All testing so far:
+      about $0.58 (ESTIMATE).</li>
   </ul>
+
+  <h2>Stack</h2>
+  <p>Python, the Claude API, pytest, ruff and mypy in CI. This site is static Astro on Netlify: it replays stored runs,
+    with no server, no API and no model call. A live port watch pipeline is written for AWS (CDK) and tested, not
+    deployed.</p>
+
+  <h2>Port watch</h2>
+  <p>A second part tracks container ships queued off four US ports from NOAA AIS history. Five detectors in code decide
+    what goes in the brief, and every line shows its evidence. <a href="/today/">See it</a></p>
+
+  <p><a href={gh}>GitHub</a> · <a href={`${gh}/docs/ARD.md`}>Agent requirements</a> ·
+    <a href={`${gh}/docs/DECISIONS.md`}>All decisions</a> ·
+    <a href="https://www.linkedin.com/in/anthonydenis1">LinkedIn</a></p>
+  <p class="muted">An earlier version, built on a synthetic benchmark, is kept as v1 in the same repository.</p>
 </Base>
+
+<style>
+  .lead { font-size: 1.05rem; max-width: 48rem; }
+</style>

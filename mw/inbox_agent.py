@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 INBOX_DIR = ROOT / "inbox"
 RUNS_DIR = ROOT / "runs"
 RUN_FILE = RUNS_DIR / "2026-06-30_inbox_run.json"
-AGENT_VERSION = "rules-v2"
+AGENT_VERSION = "rules-v3"
 
 ACTIONS = ("draft", "route", "escalate", "tag_only", "ask_for_id")
 TAGS = (
@@ -153,6 +153,11 @@ URGENT_RE = re.compile(
     r"crew waiting|(truck|driver|chassis)( is)? (waiting|on site|at the (gate|terminal))|"
     r"(need|needs|needed|must|has to)\b.{0,40}\btoday\b|before (noon|end of (the )?day)|"
     r"end of (the )?day today|\bhoy\b|urgente|lo antes posible|tercera vez|"
+    r"cami[oó]n (est[aá] )?esperando|chofer (est[aá] )?esperando"
+)
+# A driver, truck or crew waiting at the terminal: someone must act now (D-058, rules-v3).
+WAITING_RE = re.compile(
+    r"crew waiting|(truck|driver|chassis|trucker)( is)? (waiting|on site|at the (gate|terminal))|"
     r"cami[oó]n (est[aá] )?esperando|chofer (est[aá] )?esperando"
 )
 FILED_P3 = ("machine_notification", "internal_fyi")
@@ -394,13 +399,15 @@ def triage(
     shipments: dict[str, dict[str, Any]],
     ais: dict[str, Any],
     tariffs: dict[str, Any],
-    decide: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]] | None = None,
+    decide: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any] | None] | None = None,
 ) -> dict[str, Any]:
     """Decide everything about one email. Pure function of the email and the inbox files.
 
     `decide` (M5, D-055) lets a model choose tag, priority and action after the rules have run.
     It gets the rules' answer and the code facts, and must return guarded values
-    (mw.model_triage.guard). Without it the result is exactly rules-v2.
+    (mw.model_triage.guard). A decision with "mode": "hybrid" sets only the tag; the rules keep
+    the action and urgency, and a model P1 raises the priority (D-064). Without it the result
+    is exactly the rules (rules-v3).
     """
     text = f"{email['subject']}\n{email['body']}".lower()
     sender = email["from_addr"].lower()
@@ -492,25 +499,39 @@ def triage(
             priority = "P1"
             why.append("Priority P1: subject in capitals.")
 
-    if decision is not None:
+    if decision is not None and decision.get("mode") == "hybrid":
+        # Hybrid (D-064): the model's tag, the rules' urgency and action, P1 if either says P1.
+        if decision["priority"] == "P1" and tag not in FILED_P3:
+            if priority != "P1":
+                why.append("Priority P1: the model reads time pressure today.")
+            priority = "P1"
+    elif decision is not None:
         priority = decision["priority"]
-    # Action (rules-v2). Suspicious emails are filed for a person and never answered; danger
+    # Action (rules-v3). Suspicious emails are filed for a person and never answered; danger
     # goes to a named person; a wrong check digit always asks; work a person must do is routed.
+    # A release question gets a draft; a hold with a driver waiting is routed at P1 (D-058).
+    waiting = bool(WAITING_RE.search(text))
     if tag in ("suspicious",) + FILED_P3:
         action = "tag_only"
     elif tag in ("billing_dispute", "damage_claim"):
         action = "escalate"
     elif bad or tag == "unclear_missing_id":
         action = "ask_for_id"
-    elif tag == "release_hold":
+    elif tag == "release_hold" and waiting:
         action = "route"
+        rules_decide = decision is None or decision.get("mode") == "hybrid"
+        if rules_decide and priority != "P1":
+            why.append("Priority P1: a driver waits at the terminal.")
+            priority = "P1"
+    elif tag == "release_hold":
+        action = "draft"
     elif tag == "delivery_appointment" and CHANGE_RE.search(text):
         action = "route"
     elif tag == "follow_up" and priority == "P1":
         action = "route"
     else:
         action = "draft"
-    if decision is not None:
+    if decision is not None and decision.get("mode") != "hybrid":
         action = decision["action"]
 
     # Vessel position (REAL, NOAA AIS) for each vessel behind the containers, as known when
@@ -597,8 +618,10 @@ def triage(
     return result
 
 
-def build_run() -> dict[str, Any]:
-    """The whole rules-only run, deterministic (same input, same file)."""
+def build_run(
+    decide: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any] | None] | None = None,
+) -> dict[str, Any]:
+    """The whole run on the demo inbox. Without `decide`: rules only, deterministic."""
     emails = _read_json(INBOX_DIR / "synthetic_emails.json")["emails"]
     book = Directory(_read_json(INBOX_DIR / "directory.json"))
     shipments = {
@@ -606,7 +629,7 @@ def build_run() -> dict[str, Any]:
     }
     ais = _read_json(INBOX_DIR / "vessel_positions.json")
     tariffs = _read_json(INBOX_DIR / "tariffs.json")
-    results = [triage(e, book, shipments, ais, tariffs) for e in emails]
+    results = [triage(e, book, shipments, ais, tariffs, decide=decide) for e in emails]
     counts: dict[str, int] = {a: 0 for a in ACTIONS}
     gate_counts: dict[str, int] = {"ready": 0, "needs_edit": 0, "blocked": 0, "no_draft": 0}
     for e, r in zip(emails, results, strict=True):

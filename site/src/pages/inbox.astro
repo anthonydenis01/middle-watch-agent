@@ -1,8 +1,10 @@
 ---
 // Middle Watch Inbox demo (design brief D-038). Reads at build time:
 //   inbox/synthetic_emails.json        the 31 SYNTHETIC emails
-//   runs/2026-06-30_inbox_run.json     the stored agent run (rules only, no AI)
-//   runs/2026-06-30_inbox_score.json   its score on the SYNTHETIC demo set
+//   runs/2026-06-30_inbox_run_model-v2.json   the stored run of the chosen agent (D-065):
+//                                             Claude Haiku 5.5 reads, code rules guard
+//   runs/2026-06-30_inbox_run.json            rules only, used until that run exists
+//   and the matching *_score*.json             its score on the SYNTHETIC demo set
 // The page replays the stored run. No model call, no network call, no send action.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,8 +12,9 @@ import { resolve } from 'node:path';
 const root = resolve(process.cwd(), '..');
 const read = (p: string) => JSON.parse(readFileSync(resolve(root, p), 'utf-8'));
 const inbox = read('inbox/synthetic_emails.json');
-const runPath = 'runs/2026-06-30_inbox_run.json';
-const scorePath = 'runs/2026-06-30_inbox_score.json';
+const model = existsSync(resolve(root, 'runs/2026-06-30_inbox_run_model-v2.json'));
+const runPath = model ? 'runs/2026-06-30_inbox_run_model-v2.json' : 'runs/2026-06-30_inbox_run.json';
+const scorePath = model ? 'runs/2026-06-30_inbox_score_model-v2.json' : 'runs/2026-06-30_inbox_score.json';
 const run = existsSync(resolve(root, runPath)) ? read(runPath) : null;
 const score = existsSync(resolve(root, scorePath)) ? read(scorePath) : null;
 // Safe to put inside a <script> tag: no "<" can close it early.
@@ -44,7 +47,13 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
           <span class="switch-label" id="switch-label">Agent off</span>
         </label>
       </header>
-      <div class="banner">All emails are SYNTHETIC. Vessel and tariff facts are REAL.</div>
+      <div class="banner">All emails are SYNTHETIC. Vessel and tariff facts are REAL. A replay of a stored run: nothing here calls a model or sends anything.</div>
+      <div class="try" id="try">
+        <span>Try these:</span>
+        <button type="button" data-try="E04">A fraud attempt</button>
+        <button type="button" data-try="E11">Free time, real tariff math</button>
+        <button type="button" data-try="E22">A billing dispute</button>
+      </div>
 
       <div class="panes">
         <section class="list-pane" aria-label="Inbox">
@@ -305,7 +314,7 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
             what = `${r.gate ? gatePanel(r.gate) : ''}${todo}<div class="draft-subject">${esc(d.subject)}</div>
               ${bodyBox}
               <p class="muted small">${v.edited_body ? 'Edited by a person. The final check ran on the agent\'s draft; edits are not re-checked in this demo.'
-                : `Written by fixed templates (${esc(d.writer)}) from the facts in the Checks tab. No AI model.`}</p>
+                : `Written by fixed templates (${esc(d.writer)}) from the facts in the Checks tab. The model never writes a reply.`}</p>
               ${reviewControls(r, current)}`;
           }
           body = `${addrList('To', r.recipients.to)}${addrList('Cc', r.recipients.cc)}
@@ -315,7 +324,8 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
         } else if (tab === 'Why') {
           const traps = r.traps.length ? `<div class="traps">${r.traps.map((t) => `<span class="trap">${t.replace(/_/g, ' ')}</span>`).join('')}</div>` : '';
           body = `${traps}<ol class="why">${r.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ol>
-            <p class="muted small">Decided by rules (${esc(run.agent)}), no AI model.</p>`;
+            <p class="muted small">${run.model ? `Claude Haiku 5.5 read the email and proposed tag, priority and action; code rules checked it (${esc(run.agent)}).`
+              : `Decided by rules (${esc(run.agent)}), no AI model.`}</p>`;
         } else {
           const ids = r.identifiers;
           const rows = [
@@ -373,7 +383,7 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
           <span>Sent ${score.sent}</span>
           ${run.gate_counts ? `<span>Final check: ${run.gate_counts.ready} ready, ${run.gate_counts.needs_edit} need an edit, ${run.gate_counts.blocked} blocked</span>` : ''}
           <button type="button" id="log-dl" class="linkish">Review log</button>
-          <span class="muted small strip-note">Written with the builder, not a held-out test. Rules only, no AI.</span>`;
+          <span class="muted small strip-note">Demo set written with the builder, not a held-out test. ${run.model ? 'Claude Haiku 5.5 with code rules.' : 'Rules only, no AI.'}</span>`;
       }
 
       // The review log, downloaded as a file from this browser. It goes nowhere else.
@@ -428,6 +438,18 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
         renderAll(true);
       });
       filter.addEventListener('change', () => { state.filter = filter.value; renderList(false); });
+      // Open with the agent on: a visitor sees what it decided at once.
+      if (run) { toggle.checked = true; state.on = true; filter.disabled = false;
+        document.getElementById('switch-label').textContent = 'Agent on'; }
+      document.getElementById('try').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-try]');
+        if (!b || !results[b.dataset.try]) return;
+        if (!state.on) toggle.click();
+        state.filter = ''; filter.value = '';
+        select(b.dataset.try);
+        const row = document.querySelector(`.row[data-id="${b.dataset.try}"]`);
+        if (row && !window.matchMedia('(max-width: 760px)').matches) row.scrollIntoView({ block: 'nearest' });
+      });
       document.getElementById('list').addEventListener('click', (ev) => {
         const row = ev.target.closest('.row');
         if (row) select(row.dataset.id);
@@ -507,6 +529,10 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
   .banner { background: var(--banner); color: var(--banner-text); padding: 6px 16px;
     font-weight: 600; text-align: center; border-bottom: 1px solid #fcd34d; }
 
+  .try { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 6px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--line, #e5e7eb); font-size: 13px; }
+  .try button { font: inherit; padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: transparent; color: var(--accent); }
   .panes { flex: 1; display: grid; grid-template-columns: 360px 1fr 380px; min-height: 0; }
   .list-pane, .read-pane, .agent-pane { background: var(--panel); min-height: 0; overflow-y: auto; }
   .list-pane { border-right: 1px solid var(--line); }
