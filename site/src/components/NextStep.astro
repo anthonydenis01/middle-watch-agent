@@ -1,0 +1,17 @@
+---
+// "Where next" at the end of a page (D-068): one main next step, one alternative.
+interface Props { href: string; label: string; alt?: [string, string] }
+const { href, label, alt } = Astro.props;
+---
+<nav class="ns" aria-label="Next">
+  <a class="ns-main" href={href}>{label} <span aria-hidden="true">→</span></a>
+  {alt && <a class="ns-alt" href={alt[0]}>{alt[1]}</a>}
+</nav>
+<style>
+  .ns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 2.5rem;
+    padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .ns-main { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; padding: .65rem 1.2rem; border-radius: 999px; }
+  .ns-main:hover { background: var(--accent-dark); }
+  .ns-alt { color: var(--accent); font-weight: 600; }
+</style>

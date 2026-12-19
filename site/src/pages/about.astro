@@ -1,43 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
+import NextStep from '../components/NextStep.astro';
 const gh = 'https://github.com/anthonydenis01/middle-watch-agent';
 ---
 <Base title="About" page="about">
-  <h1>About</h1>
-  <p class="lead">Middle Watch was built by Anthony Denis, who works on an ocean import desk at one of the largest global
-    container carriers. The question: can an AI agent take the routine part of a shared import inbox without ever
-    sending a wrong answer?</p>
-  <p>No employer data is used anywhere. The emails are SYNTHETIC; the ship positions (NOAA AIS) and terminal tariffs
-    are REAL and public.</p>
+  <h1>Hi, I'm Anthony. Call me Antho.</h1>
+  <p class="lead">Middle Watch is my fun time: where I imagine which problems technology could solve, then build it
+    to find out.</p>
 
-  <h2>How it's built</h2>
-  <ul>
-    <li><b>AI understands, code calculates, a person sends.</b> Claude Haiku 5.5 proposes a topic, an urgency and an
-      action. Code computes every amount, date and check digit, and has the final say on recipients and safety.</li>
-    <li><b>Safety first, in code.</b> Lookalike domains, bank changes, prompt injection and login links are filed for a
-      person, never answered and never shown to the model.</li>
-    <li><b>Drafts from facts.</b> Replies come from templates over the looked up facts, never from the model, and a
-      final check rereads each one before a person sees it.</li>
-    <li><b>No way to send.</b> There is no send code; a test follows every module the agent imports to prove it.</li>
-    <li><b>A hard money cap.</b> Every model call is checked against a $5 cap before it is made. All testing so far:
-      about $0.58 (ESTIMATE).</li>
-  </ul>
+  <h2>Technosapiens</h2>
+  <p>I don't think we're really Homo sapiens. We're technosapiens. Other species adapt to the world; we adapt the
+    world to us. Technology isn't something we use, it's what we are. Building things is my way of taking part in
+    that.</p>
 
-  <h2>Stack</h2>
-  <p>Python, the Claude API, pytest, ruff and mypy in CI. This site is static Astro on Netlify: it replays stored runs,
-    with no server, no API and no model call. A live port watch pipeline is written for AWS (CDK) and tested, not
-    deployed.</p>
+  <h2>Why an inbox</h2>
+  <p>I work in ocean shipping, on an import desk at one of the largest global container carriers. A shared import
+    inbox asks the same questions all day: where is my container, what do I owe, when can I pick it up. So I asked
+    myself: can an AI agent take the routine part without ever sending a wrong answer?</p>
+  <p>My rule for it: <b>AI understands, code calculates, a person sends.</b> Claude reads the email; plain code does
+    the money, the dates and the recipients; a person approves every draft. The agent has no way to send.</p>
+  <p class="muted">No employer data is used anywhere. The emails are SYNTHETIC; the ship positions (NOAA AIS) and
+    terminal tariffs are REAL and public.</p>
 
-  <h2>Port watch</h2>
-  <p>A second part tracks container ships queued off four US ports from NOAA AIS history. Five detectors in code decide
-    what goes in the brief, and every line shows its evidence. <a href="/today/">See it</a></p>
-
-  <p><a href={gh}>GitHub</a> · <a href={`${gh}/docs/ARD.md`}>Agent requirements</a> ·
-    <a href={`${gh}/docs/DECISIONS.md`}>All decisions</a> ·
-    <a href="https://www.linkedin.com/in/anthonydenis1">LinkedIn</a></p>
-  <p class="muted">An earlier version, built on a synthetic benchmark, is kept as v1 in the same repository.</p>
+  <p><a href={gh}>Code on GitHub</a> · <a href="https://www.linkedin.com/in/anthonydenis1">Connect on LinkedIn</a></p>
+  <NextStep href="/inbox/" label="Try the demo" alt={["/results/", "See the results"]} />
 </Base>
 
 <style>
-  .lead { font-size: 1.05rem; max-width: 48rem; }
+  .lead { font-size: 1.15rem; max-width: 44rem; }
+  p { max-width: 44rem; }
 </style>

@@ -1,0 +1,50 @@
+---
+// The one site menu (D-068). Used by every page, the demo included, so a visitor can reach
+// any page from anywhere in one tap. Class names start with sn- so the demo's own global
+// styles cannot reach them.
+interface Props { page: string }
+const { page } = Astro.props;
+const pages = [
+  ['/', 'Home', 'home'], ['/inbox/', 'Demo', 'inbox'],
+  ['/results/', 'Results', 'results'], ['/about/', 'About', 'about'],
+];
+---
+<a class="sn-skip" href="#main">Skip to content</a>
+<header class="sn">
+  <a class="sn-brand" href="/" aria-label="Middle Watch, home"><span class="sn-dot" aria-hidden="true"></span>Middle Watch</a>
+  <nav class="sn-nav" aria-label="Site">
+    {pages.map(([href, label, id]) => (
+      <a href={href} class="sn-link" aria-current={id === page ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+  <a class="sn-gh" href="https://github.com/anthonydenis01/middle-watch-agent">GitHub</a>
+</header>
+
+<style>
+  .sn-skip { position: absolute; left: -999px; top: 0; z-index: 100; background: #fff; color: #0a66c2;
+    padding: 8px 12px; font: 600 14px/1.2 system-ui, sans-serif; }
+  .sn-skip:focus { left: 8px; top: 8px; }
+  .sn { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 24px;
+    height: 56px; padding: 0 20px; background: #fff; border-bottom: 1px solid #e0dfdc;
+    font: 15px/1.2 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .sn-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0a66c2;
+    text-decoration: none; white-space: nowrap; }
+  .sn-dot { width: 12px; height: 12px; border-radius: 50%; background: #0a66c2;
+    box-shadow: 0 0 0 3px #d8e8f8; }
+  .sn-nav { display: flex; height: 100%; gap: 4px; }
+  .sn-link { display: flex; align-items: center; padding: 0 12px; color: #5e6670; text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .sn-link:hover { color: #1d2226; background: #f4f2ee; }
+  .sn-link[aria-current="page"] { color: #1d2226; font-weight: 600; border-bottom-color: #1d2226; }
+  .sn-gh { margin-left: auto; color: #5e6670; text-decoration: none; font-size: 14px; }
+  .sn-gh:hover { color: #1d2226; }
+  .sn a:focus-visible { outline: 2px solid #0a66c2; outline-offset: -2px; }
+  /* Phone: brand on top, then four equal tabs the width of the screen. */
+  @media (max-width: 600px) {
+    .sn { flex-wrap: wrap; height: auto; gap: 0; padding: 0; }
+    .sn-brand { padding: 10px 16px 4px; }
+    .sn-gh { display: none; }
+    .sn-nav { order: 3; width: 100%; height: 44px; gap: 0; }
+    .sn-link { flex: 1; justify-content: center; padding: 0; }
+  }
+</style>

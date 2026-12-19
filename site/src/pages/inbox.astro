@@ -7,6 +7,7 @@
 //   and the matching *_score*.json             its score on the SYNTHETIC demo set
 // The page replays the stored run. No model call, no network call, no send action.
 import { existsSync, readFileSync } from 'node:fs';
+import SiteNav from '../components/SiteNav.astro';
 import { resolve } from 'node:path';
 
 const root = resolve(process.cwd(), '..');
@@ -29,8 +30,9 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
   </head>
   <body>
     <div class="app">
-      <header class="top">
-        <a class="brand" href="/" title="Back to MiddleWatch">Middle Watch <span>Inbox</span></a>
+      <SiteNav page="inbox" />
+      <header class="top" id="main">
+        <div class="brand">Shared inbox <span>demo</span></div>
         <div class="mailbox">imports@halyardfinch.example</div>
         <div class="counters">
           <span><b id="c-total">0</b> emails</span>
@@ -53,6 +55,7 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
         <button type="button" data-try="E04">A fraud attempt</button>
         <button type="button" data-try="E11">Free time, real tariff math</button>
         <button type="button" data-try="E22">A billing dispute</button>
+        <a class="try-next" href="/results/">How well did it do? <span aria-hidden="true">→</span></a>
       </div>
 
       <div class="panes">
@@ -402,7 +405,15 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
       function renderAll(animate) { renderList(animate); renderReader(); renderAgent(); renderStrip(); counters(); }
 
       const app = document.querySelector('.app');
-      function select(id) {
+      const phone = () => window.matchMedia('(max-width: 760px)').matches;
+      // The address follows the open email (/inbox/#E11), so it can be shared. On a phone the
+      // email is its own screen: it gets a history entry, and the browser's Back returns to the
+      // list instead of leaving the site. On a desktop the address is only replaced.
+      function select(id, record = true) {
+        if (record && location.hash !== `#${id}`) {
+          if (phone() && !location.hash) history.pushState({ mwEmail: id }, '', `#${id}`);
+          else history.replaceState({ mwEmail: id }, '', `#${id}`);
+        }
         state.selected = id;
         state.tab = null;
         state.editing = false;
@@ -411,12 +422,23 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
         renderList(false); renderReader(); renderAgent(); counters();
         // On a phone the list and the email are separate screens.
         app.classList.add('detail');
-        if (window.matchMedia('(max-width: 760px)').matches) window.scrollTo(0, 0);
+        if (phone()) window.scrollTo(0, 0);
       }
-      document.getElementById('back').addEventListener('click', () => {
+      function showList() {
         app.classList.remove('detail');
         const row = document.querySelector(`.row[data-id="${state.selected}"]`);
         if (row) row.scrollIntoView({ block: 'center' });
+      }
+      document.getElementById('back').addEventListener('click', () => {
+        // Same as the browser's Back when this screen has its own history entry.
+        if (history.state && history.state.mwEmail && phone()) { history.back(); return; }
+        history.replaceState(null, '', location.pathname);
+        showList();
+      });
+      window.addEventListener('popstate', () => {
+        const id = location.hash.slice(1);
+        if (id && document.querySelector(`.row[data-id="${id}"]`)) select(id, false);
+        else showList();
       });
 
       const toggle = document.getElementById('agent-toggle');
@@ -490,6 +512,13 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
       });
 
       renderAll(false);
+      // A shared link such as /inbox/#E04 opens that email.
+      {
+        const id = location.hash.slice(1);
+        if (id && document.querySelector(`.row[data-id="${id}"]`)) select(id, false);
+        // On a desktop all three panes show at once: open a worked example, not an empty pane.
+        else if (!phone() && run && results.E11) select('E11', false);
+      }
     </script>
   </body>
 </html>
@@ -510,7 +539,9 @@ const payload = JSON.stringify({ inbox, run, score }).replace(/</g, '\\u003c');
 
   .top { display: flex; align-items: center; gap: 24px; padding: 10px 16px;
     background: var(--top); color: #fff; }
-  .brand { font-weight: 700; font-size: 16px; color: #fff; text-decoration: none; }
+  .brand { font-weight: 700; font-size: 16px; color: #fff; }
+  .try-next { margin-left: auto; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .try-next:hover { text-decoration: underline; }
   .brand span { font-weight: 400; opacity: .8; }
   .mailbox { opacity: .85; }
   .counters { display: flex; gap: 16px; margin-left: auto; }

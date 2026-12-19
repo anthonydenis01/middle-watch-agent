@@ -797,3 +797,21 @@ severe incidents only. The demo opens with the agent on, offers three emails to 
 replays the chosen agent's stored run (Claude Haiku 5.5 with code rules) once
 `scripts/run_demo_model.py` has written it; until then it replays the rules run and says so.
 Wrong if: a visitor cannot tell within a minute what the agent does and how well it did.
+
+**D-067, 19/12/2026, The site is the inbox agent; About is about Anthony.**
+Port watch leaves the menu and the Results page: it is not the story for now. Its pages stay
+built and reachable by address, and the code and tests stay. About becomes a short personal
+page in Anthony's voice (why he builds, why an inbox, the rule AI understands, code calculates,
+a person sends) with links to the demo, results, GitHub and LinkedIn; the build details live in
+the README and docs. Wrong if: a visitor misses how the agent is built because About no longer
+says it.
+
+**D-068, 19/12/2026, One menu everywhere, and Back always does what a visitor expects.**
+Every page, the demo included, carries the same menu (Home, Demo, Results, About) with the
+current page marked; it stays at the top while scrolling, and on a phone it is four equal
+tabs the width of the screen. Each page ends with one main next step and an alternative, and
+the footer repeats the menu. In the demo the open email is in the address (/inbox/#E11), so a
+link to one email works; on a phone an opened email gets its own history entry, so the
+browser's Back returns to the list instead of leaving the site. On a desktop the demo opens
+on a worked example (E11) instead of an empty pane. Wrong if: a visitor on any page cannot
+reach any other page in one tap, or Back takes them somewhere they did not expect.

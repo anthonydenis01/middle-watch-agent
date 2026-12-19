@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import NextStep from '../components/NextStep.astro';
 // From eval/heldout_v3/score.md (D-065) and the earlier sets (D-054, D-057). Each version ran once.
 const gh = 'https://github.com/anthonydenis01/middle-watch-agent/blob/main';
 ---
@@ -50,13 +51,10 @@ const gh = 'https://github.com/anthonydenis01/middle-watch-agent/blob/main';
   <p class="muted small">Each set was used once and is spent. The 35 email set was also read by the builder before
     Claude's first prompt was written, so its score is weaker evidence.</p>
 
-  <h2>Port watch</h2>
-  <p>The port watch flags ships likely to arrive late. It cannot be graded yet: NOAA's AIS history has positions but
-    no ETAs, so grading starts only when the live collector runs. The page says so instead of showing a number.</p>
-
   <p><a href={`${gh}/eval/heldout_v3/score.md`}>Score file with every miss</a> ·
     <a href={`${gh}/eval/heldout_v3/README.md`}>Test protocol</a> ·
     <a href={`${gh}/docs/DECISIONS.md`}>All decisions</a></p>
+  <NextStep href="/inbox/" label="See it work in the demo" alt={["/about/", "Who built this"]} />
 </Base>
 
 <style>

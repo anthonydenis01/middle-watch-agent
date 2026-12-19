@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import NextStep from '../components/NextStep.astro';
 // Numbers from the once-only held-out v3 test (eval/heldout_v3/score.md, D-065). Nothing on
 // this site calls a model.
 const steps = [
@@ -44,7 +45,8 @@ const steps = [
   <h2>Which model?</h2>
   <p>The same instructions ran once on three Claude models and on plain rules. Rules alone got 68% and missed an
     escalation. Opus 5.5 scored 86% and Haiku 5.5 80%, a gap of three emails, at about 35 times the cost, so Haiku
-    is the agent. <a href="/results/">Full results</a></p>
+    is the agent.</p>
+  <NextStep href="/inbox/" label="Try the demo" alt={["/results/", "See the full results"]} />
 </Base>
 
 <style>
