@@ -91,6 +91,9 @@ def preconditions(need_labels: bool = True) -> list[str]:
         problems.append(f"agent is {AGENT_VERSION}, this set scores {RULES}")
     if not FREEZE:
         problems.append("no freeze commit recorded yet")
+    elif not _git("rev-parse", "--verify", "--quiet", f"{FREEZE}^{{commit}}"):
+        # A failed git diff prints nothing, which would read as "unchanged" (public copy).
+        problems.append(f"the freeze commit {FREEZE} is not in this repository's history")
     elif _git("diff", "--stat", FREEZE, "--", "mw/", "inbox/"):
         problems.append(f"mw/ or inbox/ changed since the freeze commit {FREEZE}")
     if _git("status", "--porcelain", "--", "mw/", "inbox/", "scripts/run_heldout_v3.py"):

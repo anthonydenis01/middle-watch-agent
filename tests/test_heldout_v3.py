@@ -157,6 +157,12 @@ def test_runs_refuse_before_the_freeze_and_without_labels() -> None:
     assert v3.main(["rules"]) == 1
 
 
+def test_a_missing_freeze_commit_is_a_problem(monkeypatch: pytest.MonkeyPatch) -> None:
+    # In a copy without the private history git prints nothing; that must not pass.
+    monkeypatch.setattr(v3, "_git", lambda *args: "")
+    assert any("not in this repository" in p for p in v3.preconditions())
+
+
 def test_one_decider_per_version() -> None:
     with pytest.raises(ValueError):
         ModelDecider(Fake({}), "claude-opus-5-5", 1.0, version="model-v9")
