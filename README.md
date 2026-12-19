@@ -5,8 +5,11 @@ forwarder's import mailbox, looks up the facts in code and drafts replies it nev
 a port watch that reads container ships approaching four US ports from public AIS data and
 writes a brief with the evidence on every line.**
 
-Built, open source and evaluated. Not deployed: the site is a replay of stored runs, and no
-public page calls a model.
+Live site: [themiddlewatch.com](https://themiddlewatch.com). Open **Demo** to review the 31
+drafted emails yourself.
+
+Built, open source and evaluated. The agents are not deployed: the site is a replay of stored
+runs, and no public page calls a model.
 
 ## Inbox Agent: an import desk's shared mailbox
 

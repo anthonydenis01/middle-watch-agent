@@ -745,3 +745,13 @@ D-038 and COST.md reworded with the same meaning, without the job search or the 
 Checked on desktop and phone, no errors.
 Wrong if: a reader of the public site or repo can still find a claim that something runs live.
 
+**D-063, 19/12/2026, v2 published; the site builds from the public repo.**
+The export replaced the public repo's main (v1 kept under the tags v1 and v1-app). The
+Netlify site had been uploaded once from a computer and was not linked to any repository, so a
+push changed nothing. It is now linked to the public repo, branch main, base `site`, so every
+push to public main rebuilds themiddlewatch.com from `netlify.toml`. GitHub Pages, left on
+from v1 and failing on every push, is turned off. Checked after the deploy: all seven pages
+answer on desktop and phone with no errors, the new security headers are served, and the old
+API address is gone. Only then was the README's live site line added.
+Wrong if: a push to public main does not show on the site within a few minutes.
+
